@@ -47,9 +47,9 @@ import com.sun.management.ThreadMXBean;
  * once (cold, with the output recorded), warm up until the times are steady, measure, and finally
  * validate once more to check that the output did not change.
  * <p>
- * The measured unit is a pass: every document validated once, read from its file (so XML parsing
- * by the processor is part of the time, as in real use). Allocation is summed over all threads of
- * the JVM, because phoxtrot transforms on worker threads.
+ * The measured unit is a pass: every document validated once, read from its file (so XML parsing by
+ * the processor is part of the time, as in real use). Allocation is summed over all threads of the
+ * JVM, because phoxtrot transforms on worker threads.
  *
  * @author Philip Helger
  */
@@ -105,9 +105,11 @@ public final class ForkWorkload
                                                                  @NonNull final BenchmarkTarget aTarget)
   {
     final ISchematronXsltProcessor aProcessor = SchematronEngineFactory.getXsltProcessor (aTarget.style ().getEngine (),
-                                                                                         aTarget.processor ().getID ());
+                                                                                          aTarget.processor ()
+                                                                                                 .getID ());
     return SchematronEngineFactory.createResource (aSchematronFile,
-                                                   new SchematronEngineSettings ().setEngine (aTarget.style ().getEngine ())
+                                                   new SchematronEngineSettings ().setEngine (aTarget.style ()
+                                                                                                     .getEngine ())
                                                                                   .setXsltProcessor (aProcessor));
   }
 
@@ -132,8 +134,8 @@ public final class ForkWorkload
   }
 
   /**
-   * One pass over all documents. A validation that throws or creates no SVRL is a legitimate outcome
-   * (the first pass recorded it) and is timed like a successful one.
+   * One pass over all documents. A validation that throws or creates no SVRL is a legitimate
+   * outcome (the first pass recorded it) and is timed like a successful one.
    */
   private static void _pass (@NonNull final ISchematronResource aResource,
                              @NonNull final List <IReadableResource> aXmls,

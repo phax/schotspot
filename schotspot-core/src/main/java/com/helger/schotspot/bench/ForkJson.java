@@ -23,6 +23,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.annotation.concurrent.Immutable;
+import com.helger.base.CGlobal;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
@@ -36,8 +37,8 @@ import com.helger.schotspot.model.BenchmarkTarget;
 import com.helger.schotspot.svrl.SvrlSummary;
 
 /**
- * JSON form of the fork data: the request a forked JVM receives and the result it returns. The
- * same form is embedded in the result file of a run, so that the raw measurements stay available.
+ * JSON form of the fork data: the request a forked JVM receives and the result it returns. The same
+ * form is embedded in the result file of a run, so that the raw measurements stay available.
  *
  * @author Philip Helger
  */
@@ -50,16 +51,14 @@ public final class ForkJson
   @NonNull
   private static IJsonArray _getLongArray (final long @NonNull [] aValues)
   {
-    final IJsonArray ret = new JsonArray ();
-    for (final long n : aValues)
-      ret.add (n);
-    return ret;
+    return new JsonArray ().addAll (aValues);
   }
 
   private static long @NonNull [] _readLongArray (@Nullable final IJsonArray aArray)
   {
     if (aArray == null)
-      return new long [0];
+      return CGlobal.EMPTY_LONG_ARRAY;
+
     final long [] ret = new long [aArray.size ()];
     for (int i = 0; i < ret.length; ++i)
       ret[i] = aArray.getValueAtIndex (i).getAsLong ();
@@ -124,6 +123,7 @@ public final class ForkJson
   public static ForkRequest readRequest (@NonNull final IJsonObject aObj)
   {
     ValueEnforcer.notNull (aObj, "Object");
+
     final ICommonsList <File> aXmls = new CommonsArrayList <> ();
     for (final String sPath : readStringArray (aObj.getAsArray ("documents")))
       aXmls.add (new File (sPath));
@@ -148,6 +148,7 @@ public final class ForkJson
   public static IJsonObject getAsJson (@NonNull final IterationResult aIteration)
   {
     ValueEnforcer.notNull (aIteration, "Iteration");
+
     return new JsonObject ().add ("passes", aIteration.passes ())
                             .add ("nanosPerPass", aIteration.nanosPerPass ())
                             .add ("allocatedBytesPerPass", aIteration.allocatedBytesPerPass ())

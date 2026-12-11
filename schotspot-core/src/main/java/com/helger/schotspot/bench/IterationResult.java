@@ -21,8 +21,8 @@ import org.jspecify.annotations.NonNull;
 import com.helger.base.enforce.ValueEnforcer;
 
 /**
- * One measured (or warm-up) iteration of a fork: several passes over all documents. All values
- * are normalised to one pass.
+ * One measured (or warm-up) iteration of a fork: several passes over all documents. All values are
+ * normalised to one pass.
  *
  * @param passes
  *        The number of passes over all documents in this iteration, &gt; 0.
@@ -58,6 +58,7 @@ public record IterationResult (int passes,
   /**
    * @return A copy of the per document times. Never <code>null</code>.
    */
+  @Override
   public long @NonNull [] documentNanosPerPass ()
   {
     return documentNanosPerPass.clone ();
