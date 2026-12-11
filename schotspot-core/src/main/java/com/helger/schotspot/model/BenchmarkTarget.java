@@ -25,6 +25,7 @@ import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.string.StringHelper;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
+import com.helger.schotspot.result.model.ResultTarget;
 
 /**
  * One combination that is measured: a dispatch style (the Schematron to XSLT conversion) and an
@@ -66,6 +67,15 @@ public record BenchmarkTarget (@NonNull EDispatchStyle style, @NonNull EXsltProc
   public String getDisplayName ()
   {
     return style.getDisplayName () + " on " + processor.getDisplayName ();
+  }
+
+  /**
+   * @return This target as recorded in a result. Never <code>null</code>.
+   */
+  @NonNull
+  public ResultTarget getAsResultTarget ()
+  {
+    return new ResultTarget (style.getAsResultStyle (), processor.getAsResultProcessor ());
   }
 
   /**

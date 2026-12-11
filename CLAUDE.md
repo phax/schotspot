@@ -10,15 +10,24 @@ README describes the measurement protocol; keep it in line with the code.
   packages `com.helger.schotspot.*`. Licence Apache 2.0, header "Philip Helger" (`src/etc/license-template.txt`;
   `python3 src/etc/add_license_headers.py` adds it to new Java files; other files need the XML/properties comment
   header, the licence plugin checks them).
-- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT, phoxtrot 0.6.1-SNAPSHOT (sibling
-  SNAPSHOTs, install them locally with `mvn install` in the sibling checkout), ph-commons as used by ph-schematron.
+- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT, phoxtrot 0.6.1-SNAPSHOT,
+  schotspot-result 0.1.0-SNAPSHOT (BOM import; sibling SNAPSHOTs, install them locally with `mvn install` in the
+  sibling checkout - `../schotspot-result` first), ph-commons as used by ph-schematron.
+- The result side lives in `../schotspot-result` (package `com.helger.schotspot.result`, no engine dependency): the
+  result model (`model`: `HotspotRunResult`, forks, iterations, profiles, fidelity, `ResultStyle` / `ResultProcessor`
+  / `ResultTarget`), statistics, JSON codec (`HotspotResultJson`, names in `CSchotspotResult`), `ResultAnalyzer`
+  (warnings), `FidelityChecker`, comparison and Markdown. Changes of the result or its format belong there; this
+  repository only produces results. The engine enums map to the result model with `getAsResultStyle` /
+  `getAsResultProcessor` / `getAsResultTarget`; `SvrlSummaryCreator` (needs the SVRL DOM),
+  `EnvironmentInfoCreator` (needs Saxon) and `HotspotSettings.getAsRunSettingsInfo` stay here.
+- Version handling as in ph-schematron / phase4: `CSchotspotVersion.BUILD_VERSION` / `BUILD_TIMESTAMP` from the
+  filtered `schotspot-version.properties`; `--version` prints them and those of `CSchotspotResultVersion`.
 - Origin: the measuring parts of `../schopti` (playground project), copied and reworked, not a dependency.
 - Saxon comes in through `ph-schematron-saxon` (ph-schematron decides its version, it is not in its BOM); the only
-  direct use is `net.sf.saxon.Version` in `EnvironmentInfo` (the Saxon jar has no Maven properties).
-- Core packages: `model` (targets = dispatch style x processor, expression refs), `schematron` (`SchematronModel`:
-  read + preprocess, profiler limitations), `svrl` (canonical SVRL, `SvrlSummary`, digests), `bench` (harness),
-  `profile` (`ExpressionProfiler`), `run` (`HotspotRunner`, settings, result records), `result` (JSON, Markdown,
-  comparison).
+  direct use is `net.sf.saxon.Version` in `EnvironmentInfoCreator` (the Saxon jar has no Maven properties).
+- Core packages: `model` (targets = dispatch style x processor), `schematron` (`SchematronModel`: read + preprocess,
+  profiler limitations), `svrl` (canonical SVRL, `SvrlSummaryCreator`), `bench` (harness, fork protocol),
+  `profile` (`ExpressionProfiler`), `run` (`HotspotRunner`, settings, environment).
 - Benchmark protocol (`bench`): `DefaultBenchmarkHarness` runs the forks one after the other, interleaved per round in
   alternating target order; `ProcessForkExecutor` starts `ForkMain` in a new JVM (same runtime and class path,
   `-Xms` = `-Xmx`, request and result as JSON files, timeout); `ForkWorkload` is the measurement inside a fork
@@ -26,18 +35,17 @@ README describes the measurement protocol; keep it in line with the code.
   each, final output check). `InProcessForkExecutor` / `--no-fork` is for tests only.
 - `IBenchmarkHarness` is the extension point for another harness (e.g. JMH, evaluated and not used - see README). A
   new harness must deliver the same `BenchmarkResult` (forks with iterations).
-- Statistics are always recomputed from the raw fork data (`TargetBenchmarkResult`); the JSON keeps the raw data and
-  writes the statistics only as convenience (`summary`). The confidence interval is the distribution-free interval
-  of the median (`SampleStatistics`); "significant" means non-overlapping intervals.
-- The JSON result has a `formatVersion` (`HotspotRunResult.CURRENT_FORMAT_VERSION`); raise it on incompatible changes,
-  the reader rejects unknown versions. A JSON round trip must reproduce the identical JSON (`HotspotRunnerTest`).
+- A fork returns its `ForkResult` in the JSON form of the result library (`HotspotResultJson.getAsJson (ForkResult)`);
+  `ForkJson` only has the request.
+- `HotspotRunner` stores no warnings, only `notes` (what cannot be derived, e.g. a profile that failed with an
+  exception); warnings come from `ResultAnalyzer`.
 - Profiler (`profile`): emulates the dispatch of the style on phoxtrot. ISO: per pattern, per node, first matching
   rule fires, later rules not matched. SchXslt2 (derived from its `transpile.xsl`): one traversal, per node all rules
   of all patterns in document order, first match per pattern fires, later matches suppressed but evaluated, group
   rules always fire. Lets with element content without `as`: document node on ISO, `node()*` on SchXslt2. Only the
   ISO style predeclares the `xs` prefix (SchXslt2 rejects Schematrons that use it undeclared). The fidelity check
-  (`HotspotRunner.compareWithPipeline`) compares result IDs per document with a real pipeline of the same style;
-  results without ID are compared as `?`.
+  (`FidelityChecker` of schotspot-result, reference chosen in `HotspotRunner`) compares result IDs per document with
+  a real pipeline of the same style; results without ID are compared as `?`.
 - Verified (2026-12-11) against the real-world Schematrons of the schopti corpus (EN 16931 UBL/CII, Peppol BIS,
   XRechnung, EHF Order, SimplerInvoicing, Peppol T111): both styles faithful on all documents. Factur-X runs on ISO
   only (undeclared `xs`).
@@ -51,8 +59,18 @@ README describes the measurement protocol; keep it in line with the code.
 - Benchmarks on the development machine are noisy (5-30 %); the warnings in the report exist for that reason. Do not
   run benchmarks while another build runs; run long benchmarks from a copy of the shaded jar (Eclipse may rebuild
   `target/classes`).
-- Reports mask every value with `MarkdownHelper` (`getText`/`getCode` outside tables, `getTableText`/`getTableCode` in
-  table cells). Never write a value or a backtick span by hand.
 - Tests: JUnit 4. Tests run the benchmark in this JVM with tiny iterations (mechanics only); `ForkWorkloadTest`
-  starts one real fork. The test Schematron `simple/orders.sch` exists in both modules (core and cli).
+  starts one real fork; `RunResultIntegrationTest` checks the result library on real data. The test Schematron
+  `simple/orders.sch` exists in both modules (core and cli); the Docker image downloads the core copy from the release
+  tag for its AOT training run - moving or renaming it breaks the image build.
+- Docker image `phelger/schotspot` (pattern of kaltblut): `schotspot-cli/Dockerfile` (Temurin 25 JRE, working
+  directory `/data`) built with `docker/build-all.sh [version]` (released versions only; the default version is a
+  constant in the script - bump it on release). The Dockerfile (build argument `VERSION`, required) always downloads
+  `schotspot-cli-<version>-shaded.jar` from the GitHub release of the tag `schotspot-parent-pom-<version>`, so that
+  asset must be attached to every release. Never build an image from the local `target/`. The CVE mitigation
+  `-XX:-UseBASE64Intrinsics` is set with `JDK_JAVA_OPTIONS`, so that the forked JVMs get it too. The client JVM uses
+  40 % of the container memory (Min/MaxRAMPercentage) because every fork gets the same heap. The AOT training run
+  (`-XX:AOTCacheOutput`, `run --quick --no-fork`) must use the same JVM options as the `ENTRYPOINT`. Verified
+  2026-12-11 with a local-only variant (COPY instead of ADD, not pushed): build, `--version`, forked run under
+  `--memory 2g` as non-root user.
 - Release notes: "News and noteworthy" in `README.md`.

@@ -18,6 +18,8 @@ package com.helger.schotspot.bench;
 
 import org.jspecify.annotations.NonNull;
 
+import com.helger.schotspot.result.model.ForkResult;
+
 /**
  * Runs the measurement of one fork, in a new JVM or in this one.
  *

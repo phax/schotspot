@@ -23,6 +23,7 @@ import com.helger.annotation.Nonempty;
 import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schotspot.result.model.ResultStyle;
 
 /**
  * The ways a Schematron is turned into XSLT, which decide how its patterns and rules are applied to
@@ -82,6 +83,15 @@ public enum EDispatchStyle implements IHasID <String>
   public ESchematronEngine getEngine ()
   {
     return m_eEngine;
+  }
+
+  /**
+   * @return This style as recorded in a result. Never <code>null</code>.
+   */
+  @NonNull
+  public ResultStyle getAsResultStyle ()
+  {
+    return new ResultStyle (m_sID, m_sDisplayName);
   }
 
   @Nullable

@@ -21,11 +21,12 @@ import java.io.PrintWriter;
 import java.util.concurrent.Callable;
 
 import com.helger.json.serialize.JsonWriterSettings;
-import com.helger.schotspot.result.HotspotResultJson;
-import com.helger.schotspot.result.RunComparator;
-import com.helger.schotspot.result.RunComparison;
-import com.helger.schotspot.result.RunComparisonWriter;
-import com.helger.schotspot.run.HotspotRunResult;
+import com.helger.schotspot.result.compare.RunComparator;
+import com.helger.schotspot.result.compare.RunComparison;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.json.RunComparisonJson;
+import com.helger.schotspot.result.markdown.RunComparisonMarkdownWriter;
+import com.helger.schotspot.result.model.HotspotRunResult;
 
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -64,7 +65,7 @@ public final class CompareCommand implements Callable <Integer>
     final HotspotRunResult aBaseline = HotspotResultJson.readFromFile (m_aBaseline);
     final HotspotRunResult aCurrent = HotspotResultJson.readFromFile (m_aCurrent);
     final RunComparison aComparison = RunComparator.compare (aBaseline, aCurrent);
-    final String sMarkdown = RunComparisonWriter.getAsMarkdown (aComparison);
+    final String sMarkdown = RunComparisonMarkdownWriter.getAsMarkdown (aComparison);
     if (m_aOutFile != null)
     {
       CliHelper.writeText (m_aOutFile, sMarkdown);
@@ -72,7 +73,7 @@ public final class CompareCommand implements Callable <Integer>
       final int nDot = sPath.lastIndexOf ('.');
       final File aJsonFile = new File ((nDot > sPath.lastIndexOf (File.separatorChar) ? sPath.substring (0, nDot) : sPath) + ".json");
       CliHelper.writeText (aJsonFile,
-                           RunComparisonWriter.getAsJson (aComparison).getAsJsonString (JsonWriterSettings.DEFAULT_SETTINGS_FORMATTED));
+                           RunComparisonJson.getAsJson (aComparison).getAsJsonString (JsonWriterSettings.DEFAULT_SETTINGS_FORMATTED));
       aOut.println ("Comparison: " + m_aOutFile + " and " + aJsonFile);
     }
     else

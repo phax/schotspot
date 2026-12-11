@@ -74,6 +74,10 @@
 
   <dependencies>
     <dependency>
+      <groupId>com.helger.schotspot</groupId>
+      <artifactId>schotspot-result</artifactId>
+    </dependency>
+    <dependency>
       <groupId>com.helger.commons</groupId>
       <artifactId>ph-io</artifactId>
     </dependency>

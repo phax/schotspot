@@ -29,8 +29,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
-import com.helger.schotspot.result.HotspotResultJson;
-import com.helger.schotspot.run.HotspotRunResult;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.model.HotspotRunResult;
 
 import picocli.CommandLine;
 

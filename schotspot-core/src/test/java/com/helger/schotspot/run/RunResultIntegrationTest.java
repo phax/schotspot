@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.helger.schotspot.result;
+package com.helger.schotspot.run;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -26,17 +26,21 @@ import com.helger.collection.commons.CommonsArrayList;
 import com.helger.schotspot.CSchotspotTestFiles;
 import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.model.EXsltProcessor;
-import com.helger.schotspot.run.HotspotRunResult;
-import com.helger.schotspot.run.HotspotRunner;
-import com.helger.schotspot.run.HotspotSettings;
+import com.helger.schotspot.result.compare.EChangeVerdict;
+import com.helger.schotspot.result.compare.RunComparator;
+import com.helger.schotspot.result.compare.RunComparison;
+import com.helger.schotspot.result.json.RunComparisonJson;
+import com.helger.schotspot.result.markdown.HotspotMarkdownWriter;
+import com.helger.schotspot.result.markdown.RunComparisonMarkdownWriter;
+import com.helger.schotspot.result.model.HotspotRunResult;
 
 /**
- * Test class for {@link RunComparator}, {@link RunComparisonWriter} and
- * {@link HotspotMarkdownWriter}.
+ * Runs the simple Schematron and checks the result library on real data: comparison with itself,
+ * Markdown and JSON of the comparison, the report.
  *
  * @author Philip Helger
  */
-public final class RunComparatorTest
+public final class RunResultIntegrationTest
 {
   @Test
   public void testCompareWithItself () throws Exception
@@ -58,8 +62,8 @@ public final class RunComparatorTest
       assertTrue (aProfile.changedExpressions ().isEmpty ());
 
     // The writers must not fail
-    assertTrue (RunComparisonWriter.getAsMarkdown (aComparison).contains ("no-significant-change"));
-    assertTrue (RunComparisonWriter.getAsJson (aComparison).containsKey ("targets"));
+    assertTrue (RunComparisonMarkdownWriter.getAsMarkdown (aComparison).contains ("no-significant-change"));
+    assertTrue (RunComparisonJson.getAsJson (aComparison).containsKey ("targets"));
     final String sReport = HotspotMarkdownWriter.getAsMarkdown (aResult);
     assertTrue (sReport.contains ("## End-to-end performance"));
     assertTrue (sReport.contains ("## Hotspots - SchXslt2"));

@@ -18,6 +18,8 @@ package com.helger.schotspot.bench;
 
 import org.jspecify.annotations.NonNull;
 
+import com.helger.schotspot.result.model.ForkResult;
+
 /**
  * Callback for the progress of a benchmark, e.g. for console output.
  *

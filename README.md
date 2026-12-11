@@ -108,6 +108,39 @@ iteration of every fork, and the profiles. `compare` reports
 
 The comparison is written as Markdown and JSON; `--fail-on-regression` makes it usable in CI.
 
+The result model, its JSON format, the derived statistics and warnings, the comparison and the Markdown reports are a
+library of their own, [schotspot-result](https://github.com/phax/schotspot-result), so that results can be read,
+analysed and compared without any Schematron or XSLT engine. The warnings are not stored as truth in a result: they are
+derived from its data (`ResultAnalyzer`, thresholds configurable) every time it is read.
+
+## Docker
+
+`schotspot-cli/Dockerfile` builds an image with the command line client (Eclipse Temurin 25 JRE); the arguments of
+`docker run` after the image name are passed to the client. Mount the files to work on to `/data`, the working
+directory of the image; the results are written to `/data/schotspot-results` by default:
+
+```shell
+docker run --rm -v "$PWD:/data" phelger/schotspot run --quick rules.sch documents/
+docker run --rm -v "$PWD:/data" phelger/schotspot compare baseline.json current.json
+```
+
+Only files below the mounted folder are visible, and output directories must be inside it too. The exit code of the
+client is the exit code of `docker run`.
+
+The benchmark runs its forked JVMs inside the container. The client JVM takes at most 40 % of the memory limit of the
+container, and every fork gets the same heap (`-Xms` = `-Xmx`, or `--heap-mb`), so that both together stay within the
+limit. For comparable numbers give the container fixed resources (`--cpus`, `--memory`) and run nothing else on the
+host. The JVMs print `NOTE: Picked up JDK_JAVA_OPTIONS` - that variable disables the HotSpot Base64 intrinsic as
+mitigation for CVE-2026-114938 in every JVM, forks included.
+
+`docker/build-all.sh [version]` (run from `docker/`) builds the image `phelger/schotspot` of a released version for
+linux/amd64 and linux/arm64 and pushes it, tagged `<version>` and `latest`; without the parameter, the version set in
+the script is used. The `Dockerfile` (build argument `VERSION`, required) always downloads
+`schotspot-cli-<version>-shaded.jar` from the GitHub release of the tag `schotspot-parent-pom-<version>`. A local build
+is never used, so that no local files end up in the image. Pushing needs a `docker login` first. The image contains an
+AOT cache of JDK 25 for the client JVM (created by a training run on the test Schematron of the release when the image
+is built); the forked benchmark JVMs do not use it, so the cold numbers are those of a plain JVM.
+
 ## Use as a library
 
 ```xml
@@ -118,22 +151,27 @@ The comparison is written as Markdown and JSON; `--fail-on-regression` makes it 
 </dependency>
 ```
 
-The BOM `com.helger.schotspot:schotspot-bom` manages the versions of all modules.
+The BOM `com.helger.schotspot:schotspot-bom` manages the versions of all modules. `schotspot-core` depends on
+`schotspot-result`, which has the result classes used below.
 
 ```java
 final HotspotSettings aSettings = new HotspotSettings ().setQuick (false);
 aSettings.setStyles (new CommonsArrayList <> (EDispatchStyle.SCHXSLT2));
 final HotspotRunResult aResult = new HotspotRunner ().run (aSchematronFile, aXmlFiles, aSettings, null);
 HotspotResultJson.writeToFile (aResult, new File ("result.json"));
+final ICommonsList <String> aWarnings = new ResultAnalyzer ().getAllWarnings (aResult);
 final String sReport = HotspotMarkdownWriter.getAsMarkdown (aResult);
 final RunComparison aComparison = RunComparator.compare (HotspotResultJson.readFromFile (aBaselineFile), aResult);
 ```
 
+The versions of the libraries are available as `CSchotspotVersion.BUILD_VERSION` / `BUILD_TIMESTAMP` (and
+`CSchotspotResultVersion` of schotspot-result); `schotspot --version` prints both.
+
 Modules:
 
-- `schotspot-core` - the library: benchmark harness (`bench`), profiler (`profile`), run orchestration (`run`),
-  JSON, Markdown and comparison (`result`)
-- `schotspot-cli` - the command line client (picocli), with the shaded `schotspot-cli-full.jar`
+- `schotspot-core` - the library: benchmark harness (`bench`), profiler (`profile`), run orchestration (`run`); it
+  produces the result model of schotspot-result
+- `schotspot-cli` - the command line client (picocli), with the shaded `schotspot-cli-full.jar` and the `Dockerfile`
 - `schotspot-bom` - the bill of materials
 
 ## Why not JMH?
@@ -159,3 +197,9 @@ v0.1.0 - work in progress
 * Initial version: end-to-end benchmark of the ISO skeleton and SchXslt2 on Saxon and phoxtrot in forked JVMs with
   steady-state warm-up, per-expression profile for both dispatch styles with a fidelity check, JSON results, Markdown
   reports and the comparison of runs
+* The result model, JSON format, statistics, warnings, comparison and Markdown reports are in the separate library
+  schotspot-result
+* Added the version constants `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `--version` prints them and the
+  version of schotspot-result
+* Added the Docker image `phelger/schotspot` of the command line client (`schotspot-cli/Dockerfile`, built with
+  `docker/build-all.sh`)

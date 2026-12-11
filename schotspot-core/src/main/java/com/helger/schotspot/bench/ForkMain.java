@@ -23,6 +23,8 @@ import com.helger.annotation.concurrent.Immutable;
 import com.helger.io.file.SimpleFileIO;
 import com.helger.json.IJsonObject;
 import com.helger.json.serialize.JsonWriterSettings;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.model.ForkResult;
 
 /**
  * Entry point of a forked JVM started by {@link ProcessForkExecutor}: reads the request, runs
@@ -48,7 +50,7 @@ public final class ForkMain
       System.exit (2);
       return;
     }
-    final IJsonObject aRequestJson = ForkJson.readObjectFromFile (new File (aArgs[0]));
+    final IJsonObject aRequestJson = HotspotResultJson.readObjectFromFile (new File (aArgs[0]));
     if (aRequestJson == null)
     {
       System.err.println ("Failed to read the request '" + aArgs[0] + "'");
@@ -57,7 +59,7 @@ public final class ForkMain
     }
     final ForkResult aResult = ForkWorkload.run (ForkJson.readRequest (aRequestJson));
     if (SimpleFileIO.writeFile (new File (aArgs[1]),
-                                ForkJson.getAsJson (aResult).getAsJsonString (JsonWriterSettings.DEFAULT_SETTINGS),
+                                HotspotResultJson.getAsJson (aResult).getAsJsonString (JsonWriterSettings.DEFAULT_SETTINGS),
                                 StandardCharsets.UTF_8)
                     .isFailure ())
     {

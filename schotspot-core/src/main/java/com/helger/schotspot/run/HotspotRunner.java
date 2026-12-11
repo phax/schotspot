@@ -30,46 +30,39 @@ import com.helger.base.enforce.ValueEnforcer;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.schematron.exchange.SchematronReadException;
+import com.helger.schematron.preprocess.SchematronPreprocessException;
 import com.helger.schotspot.CSchotspotVersion;
-import com.helger.schotspot.bench.BenchmarkResult;
 import com.helger.schotspot.bench.DefaultBenchmarkHarness;
 import com.helger.schotspot.bench.ForkWorkload;
 import com.helger.schotspot.bench.IBenchmarkHarness;
 import com.helger.schotspot.bench.ProcessForkExecutor;
-import com.helger.schotspot.bench.SampleStatistics;
-import com.helger.schotspot.bench.TargetBenchmarkResult;
 import com.helger.schotspot.model.BenchmarkTarget;
 import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.model.EXsltProcessor;
-import com.helger.schotspot.profile.DocumentProfile;
 import com.helger.schotspot.profile.ExpressionProfiler;
-import com.helger.schotspot.profile.ProfileResult;
-import com.helger.schotspot.result.FormatHelper;
-import com.helger.schotspot.run.FidelityResult.DocumentFidelity;
+import com.helger.schotspot.result.CSchotspotResult;
+import com.helger.schotspot.result.analysis.FidelityChecker;
+import com.helger.schotspot.result.model.BenchmarkResult;
+import com.helger.schotspot.result.model.DocumentInfo;
+import com.helger.schotspot.result.model.FidelityResult;
+import com.helger.schotspot.result.model.HotspotRunResult;
+import com.helger.schotspot.result.model.ProfileResult;
+import com.helger.schotspot.result.model.TargetBenchmarkResult;
+import com.helger.schotspot.result.util.DigestHelper;
 import com.helger.schotspot.schematron.SchematronModel;
-import com.helger.schotspot.svrl.DigestHelper;
-import com.helger.schotspot.svrl.SvrlSummary;
-import com.helger.schematron.preprocess.SchematronPreprocessException;
 
 /**
  * Runs everything for one Schematron and its documents: the end-to-end benchmark of all selected
  * targets (in forked JVMs), the per-expression profile of every selected dispatch style (in this
- * JVM, after the benchmark), and the fidelity check of each profile against a real pipeline.
+ * JVM, after the benchmark), and the fidelity check of each profile against a real pipeline. The
+ * warnings are not part of the result; they are derived from it with
+ * {@link com.helger.schotspot.result.analysis.ResultAnalyzer}.
  *
  * @author Philip Helger
  */
 @Immutable
 public final class HotspotRunner
 {
-  /** Relative half width of the confidence interval above which a warning is given */
-  public static final double WARN_CI_HALF_WIDTH = 0.05;
-  /** Spread of the fork medians above which a warning is given */
-  public static final double WARN_FORK_SPREAD = 0.05;
-  /** Drift of the measured iterations of a fork above which a warning is given */
-  public static final double WARN_MEASUREMENT_DRIFT = 0.05;
-  /** Share of garbage collection time above which a warning is given */
-  public static final double WARN_GC_SHARE = 0.10;
-
   private final IBenchmarkHarness m_aHarness;
 
   /**
@@ -87,180 +80,50 @@ public final class HotspotRunner
   public HotspotRunner (@NonNull final IBenchmarkHarness aHarness)
   {
     ValueEnforcer.notNull (aHarness, "Harness");
+
     m_aHarness = aHarness;
   }
 
   /**
-   * Compare two sorted lists as multisets.
-   *
-   * @return The elements of the first list that the second does not contain (with multiplicity).
+   * Compare the profile with a pipeline of the same style: from the benchmark (Saxon preferred), or
+   * from a single validation with Saxon in this JVM.
    */
   @NonNull
-  private static ICommonsList <String> _getMissing (@NonNull final List <String> aSortedA,
-                                                    @NonNull final List <String> aSortedB)
-  {
-    final ICommonsList <String> ret = new CommonsArrayList <> ();
-    int i = 0;
-    int j = 0;
-    while (i < aSortedA.size ())
-    {
-      if (j >= aSortedB.size ())
-      {
-        ret.add (aSortedA.get (i++));
-        continue;
-      }
-      final int nCmp = aSortedA.get (i).compareTo (aSortedB.get (j));
-      if (nCmp == 0)
-      {
-        i++;
-        j++;
-      }
-      else
-        if (nCmp < 0)
-          ret.add (aSortedA.get (i++));
-        else
-          j++;
-    }
-    return ret;
-  }
-
-  /**
-   * Compare the profile of a style with the output of a real pipeline.
-   *
-   * @param aProfile
-   *        The profile. May not be <code>null</code>.
-   * @param sReferenceTargetID
-   *        The pipeline. May not be <code>null</code>.
-   * @param aOutputs
-   *        The output of the pipeline per document. May not be <code>null</code>.
-   * @param aDocumentNames
-   *        The document names. May not be <code>null</code>.
-   * @return The fidelity. Never <code>null</code>.
-   */
-  @NonNull
-  public static FidelityResult compareWithPipeline (@NonNull final ProfileResult aProfile,
-                                                    @NonNull final String sReferenceTargetID,
-                                                    @NonNull final List <SvrlSummary> aOutputs,
-                                                    @NonNull final List <String> aDocumentNames)
-  {
-    final ICommonsList <DocumentFidelity> aDocs = new CommonsArrayList <> ();
-    for (int i = 0; i < Math.min (aOutputs.size (), aProfile.documents ().size ()); ++i)
-    {
-      final SvrlSummary aPipeline = aOutputs.get (i);
-      final DocumentProfile aDocProfile = aProfile.documents ().get (i);
-      final String sName = i < aDocumentNames.size () ? aDocumentNames.get (i) : aDocProfile.documentName ();
-      if (!aPipeline.isSuccess ())
-      {
-        // The pipeline failed with a runtime error; the profiler must have seen an error too
-        final boolean bEqual = aDocProfile.errorMessage () != null;
-        aDocs.add (new DocumentFidelity (sName,
-                                         bEqual,
-                                         new CommonsArrayList <> (),
-                                         new CommonsArrayList <> (),
-                                         "The pipeline failed: " +
-                                                                    aPipeline.errorMessage () +
-                                                                    (bEqual ? "" : "; the profiler had no error")));
-        continue;
-      }
-      final ICommonsList <String> aPipelineIDs = SvrlSummary.getNormalisedIDs (aPipeline.resultIDs ());
-      final ICommonsList <String> aProfileIDs = SvrlSummary.getNormalisedIDs (aDocProfile.firedResults ());
-      final ICommonsList <String> aMissing = _getMissing (aPipelineIDs, aProfileIDs);
-      final ICommonsList <String> aExtra = _getMissing (aProfileIDs, aPipelineIDs);
-      aDocs.add (new DocumentFidelity (sName,
-                                       aMissing.isEmpty () && aExtra.isEmpty (),
-                                       aMissing,
-                                       aExtra,
-                                       aDocProfile.errorMessage () == null ? null
-                                                                           : "Profiler evaluation error: " +
-                                                                             aDocProfile.errorMessage ()));
-    }
-    return new FidelityResult (aProfile.style (), sReferenceTargetID, aDocs, null);
-  }
-
-  /**
-   * @return The output of a pipeline of the style: from the benchmark (Saxon preferred) or from a
-   *         single validation with Saxon in this JVM.
-   */
-  @NonNull
-  private static FidelityResult _checkFidelity (@NonNull final ProfileResult aProfile,
+  private static FidelityResult _checkFidelity (@NonNull final EDispatchStyle eStyle,
+                                                @NonNull final ProfileResult aProfile,
                                                 @Nullable final BenchmarkResult aBenchmark,
                                                 @NonNull final File aSchematronFile,
                                                 @NonNull final List <File> aXmlFiles,
                                                 @NonNull final List <String> aDocumentNames)
   {
-    final EDispatchStyle eStyle = aProfile.style ();
     if (aBenchmark != null)
-    {
-      final ICommonsList <TargetBenchmarkResult> aCandidates = aBenchmark.targets ()
-                                                                         .getAll (x -> x.target ().style () == eStyle &&
-                                                                                       x.getDocumentOutputs () != null);
-      // Saxon first
-      aCandidates.sort ( (a, b) -> Integer.compare (a.target ().processor ().ordinal (),
-                                                    b.target ().processor ().ordinal ()));
-      final TargetBenchmarkResult aReference = aCandidates.getFirstOrNull ();
-      if (aReference != null)
-        return compareWithPipeline (aProfile, aReference.target ().getID (), aReference.getDocumentOutputs (), aDocumentNames);
-    }
+      for (final EXsltProcessor eProcessor : EXsltProcessor.values ())
+      {
+        // Saxon first (enum order)
+        final TargetBenchmarkResult aReference = aBenchmark.getTargetResult (new BenchmarkTarget (eStyle,
+                                                                                                  eProcessor).getID ());
+        if (aReference != null && aReference.getDocumentOutputs () != null)
+          return FidelityChecker.compare (aProfile,
+                                          aReference.target ().getID (),
+                                          aReference.getDocumentOutputs (),
+                                          aDocumentNames);
+      }
 
     final BenchmarkTarget aTarget = new BenchmarkTarget (eStyle, EXsltProcessor.SAXON);
     try
     {
-      return compareWithPipeline (aProfile,
-                                  aTarget.getID (),
-                                  ForkWorkload.validateOnce (aSchematronFile, aXmlFiles, aTarget),
-                                  aDocumentNames);
+      return FidelityChecker.compare (aProfile,
+                                      aTarget.getID (),
+                                      ForkWorkload.validateOnce (aSchematronFile, aXmlFiles, aTarget),
+                                      aDocumentNames);
     }
     catch (final RuntimeException ex)
     {
-      return new FidelityResult (eStyle,
+      return new FidelityResult (eStyle.getAsResultStyle (),
                                  aTarget.getID (),
                                  new CommonsArrayList <> (),
                                  "The reference pipeline could not run: " + ex.getMessage ());
     }
-  }
-
-  private static void _addBenchmarkWarnings (@NonNull final BenchmarkResult aBenchmark,
-                                             @NonNull final ICommonsList <String> aDocumentNames,
-                                             @NonNull final ICommonsList <String> aWarnings)
-  {
-    for (final TargetBenchmarkResult aTarget : aBenchmark.targets ())
-    {
-      final String sPrefix = "[" + aTarget.target ().getID () + "] ";
-      for (final String sError : aTarget.getAllErrorMessages ())
-        aWarnings.add (sPrefix + sError);
-      if (!aTarget.hasMeasurements ())
-        continue;
-      if (!aTarget.isWarmupSteadyInAllForks ())
-        aWarnings.add (sPrefix + "the warm-up did not reach a steady state in every fork; consider more warm-up iterations");
-      final SampleStatistics aStats = aTarget.getPassStatistics ();
-      if (aStats.getRelativeCiHalfWidth () > WARN_CI_HALF_WIDTH)
-        aWarnings.add (sPrefix +
-                       "the confidence interval is +/- " +
-                       FormatHelper.getPercent (aStats.getRelativeCiHalfWidth ()) +
-                       " of the median; the machine is noisy or more iterations are needed");
-      if (aStats.ciConfidence () < SampleStatistics.DEFAULT_CONFIDENCE)
-        aWarnings.add (sPrefix +
-                       "only " +
-                       aStats.count () +
-                       " measured iterations: the interval is the full range with a confidence of " +
-                       FormatHelper.getPercent (aStats.ciConfidence ()));
-      if (aTarget.getMaxMeasurementDrift () > WARN_MEASUREMENT_DRIFT)
-        aWarnings.add (sPrefix +
-                       "the measured iterations still drift by up to " +
-                       FormatHelper.getPercent (aTarget.getMaxMeasurementDrift ()) +
-                       " (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed");
-      if (aTarget.getForkSpread () > WARN_FORK_SPREAD)
-        aWarnings.add (sPrefix +
-                       "the forks differ by " +
-                       FormatHelper.getPercent (aTarget.getForkSpread ()) +
-                       "; the result depends on the JVM run, consider more forks");
-      if (aTarget.getGcTimeShare () > WARN_GC_SHARE)
-        aWarnings.add (sPrefix +
-                       FormatHelper.getPercent (aTarget.getGcTimeShare ()) +
-                       " of the measured time was garbage collection; consider a larger heap");
-    }
-    for (final String sDiff : aBenchmark.getAllOutputDifferences (aDocumentNames))
-      aWarnings.add ("Output difference: " + sDiff);
   }
 
   /**
@@ -305,12 +168,6 @@ public final class HotspotRunner
       aListener.onPhase ("Reading the Schematron");
     final SchematronModel aModel = SchematronModel.create (aSchematronFile);
 
-    final ICommonsList <String> aWarnings = new CommonsArrayList <> ();
-    if (aSettings.isQuick ())
-      aWarnings.add ("Quick mode: fewer forks and iterations, the numbers are less reliable");
-    if (aSettings.isBenchmarkEnabled () && !aSettings.benchmarkSettings ().isForkJvm ())
-      aWarnings.add ("The benchmark ran in a single JVM without forks: the numbers are not comparable");
-
     BenchmarkResult aBenchmark = null;
     if (aSettings.isBenchmarkEnabled ())
     {
@@ -319,9 +176,10 @@ public final class HotspotRunner
       if (aListener != null)
         aListener.onPhase ("Benchmark of " + aTargets.size () + " target(s)");
       aBenchmark = m_aHarness.run (aSchematronFile, aXmlFiles, aTargets, aSettings.benchmarkSettings (), aListener);
-      _addBenchmarkWarnings (aBenchmark, aDocumentNames, aWarnings);
     }
 
+    // Only what cannot be derived from the data
+    final ICommonsList <String> aNotes = new CommonsArrayList <> ();
     final ICommonsList <ProfileResult> aProfiles = new CommonsArrayList <> ();
     final ICommonsList <FidelityResult> aFidelity = new CommonsArrayList <> ();
     if (aSettings.isProfileEnabled ())
@@ -340,41 +198,30 @@ public final class HotspotRunner
                                                                                                                                aSettings.profileSettings ()
                                                                                                                                         .getMeasuredRounds ());
           aProfiles.add (aProfile);
-          if (!aProfile.isDeterministic ())
-            aWarnings.add ("[profile " + eStyle.getID () + "] steps or evaluations differ between the measured rounds");
-          final FidelityResult aCheck = _checkFidelity (aProfile, aBenchmark, aSchematronFile, aXmlFiles, aDocumentNames);
-          aFidelity.add (aCheck);
-          if (!aCheck.isFaithful ())
-            aWarnings.add ("[profile " +
-                           eStyle.getID () +
-                           "] the profile does not reproduce the results of " +
-                           (aCheck.referenceTargetID () != null ? aCheck.referenceTargetID () : "the pipeline") +
-                           "; its cost numbers are not reliable");
+          aFidelity.add (_checkFidelity (eStyle, aProfile, aBenchmark, aSchematronFile, aXmlFiles, aDocumentNames));
         }
         catch (final RuntimeException ex)
         {
-          aWarnings.add ("[profile " + eStyle.getID () + "] the profile failed: " + ex.getClass ().getName () + ": " + ex.getMessage ());
+          aNotes.add ("[profile " + eStyle.getID () + "] the profile failed: " + ex.getClass ().getName () + ": " + ex.getMessage ());
         }
       }
 
-    final RunSettingsInfo aSettingsInfo = RunSettingsInfo.of (aSettings);
-    final EnvironmentInfo aEnvironment = EnvironmentInfo.createCurrent (aSettings.isBenchmarkEnabled () &&
-                                                                        aSettings.benchmarkSettings ().isForkJvm ()
-                                                                                                                    ? new ProcessForkExecutor (aSettings.benchmarkSettings ()).getAllChildJvmArgs ()
-                                                                                                                    : null);
-    return new HotspotRunResult (HotspotRunResult.CURRENT_FORMAT_VERSION,
+    return new HotspotRunResult (CSchotspotResult.FORMAT_VERSION,
                                  CSchotspotVersion.BUILD_VERSION,
                                  sStartedAt,
                                  aSchematronFile.getPath (),
                                  sSchematronSha256,
                                  aModel.getQueryBinding ().getID (),
                                  aDocuments,
-                                 aEnvironment,
-                                 aSettingsInfo,
+                                 EnvironmentInfoCreator.createCurrent (aSettings.isBenchmarkEnabled () &&
+                                                                       aSettings.benchmarkSettings ().isForkJvm ()
+                                                                                                                   ? new ProcessForkExecutor (aSettings.benchmarkSettings ()).getAllChildJvmArgs ()
+                                                                                                                   : null),
+                                 aSettings.getAsRunSettingsInfo (),
                                  aBenchmark,
                                  aProfiles,
                                  aFidelity,
                                  aModel.getAllProfilerLimitations (),
-                                 aWarnings);
+                                 aNotes);
   }
 }

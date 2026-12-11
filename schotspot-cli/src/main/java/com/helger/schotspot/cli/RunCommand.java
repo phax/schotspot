@@ -31,16 +31,17 @@ import com.helger.collection.commons.ICommonsList;
 import com.helger.io.file.FilenameHelper;
 import com.helger.schotspot.bench.BenchmarkSettings;
 import com.helger.schotspot.bench.ForkRequest;
-import com.helger.schotspot.bench.ForkResult;
-import com.helger.schotspot.bench.SampleStatistics;
-import com.helger.schotspot.bench.TargetBenchmarkResult;
 import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.model.EXsltProcessor;
 import com.helger.schotspot.profile.ProfileSettings;
-import com.helger.schotspot.result.FormatHelper;
-import com.helger.schotspot.result.HotspotMarkdownWriter;
-import com.helger.schotspot.result.HotspotResultJson;
-import com.helger.schotspot.run.HotspotRunResult;
+import com.helger.schotspot.result.analysis.ResultAnalyzer;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.markdown.HotspotMarkdownWriter;
+import com.helger.schotspot.result.model.ForkResult;
+import com.helger.schotspot.result.model.HotspotRunResult;
+import com.helger.schotspot.result.model.TargetBenchmarkResult;
+import com.helger.schotspot.result.stats.SampleStatistics;
+import com.helger.schotspot.result.util.FormatHelper;
 import com.helger.schotspot.run.HotspotRunner;
 import com.helger.schotspot.run.HotspotSettings;
 import com.helger.schotspot.run.IHotspotProgressListener;
@@ -254,7 +255,7 @@ public final class RunCommand implements Callable <Integer>
     CliHelper.writeText (aJsonFile, HotspotResultJson.getAsString (aResult));
     CliHelper.writeText (aMarkdownFile, HotspotMarkdownWriter.getAsMarkdown (aResult));
 
-    for (final String sWarning : aResult.warnings ())
+    for (final String sWarning : new ResultAnalyzer ().getAllWarnings (aResult))
       aOut.println ("[warning] " + sWarning);
     aOut.println ("Result: " + aJsonFile);
     aOut.println ("Report: " + aMarkdownFile);

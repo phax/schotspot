@@ -24,6 +24,7 @@ import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
 import com.helger.schematron.phoxtrot.PhoxtrotXsltProcessor;
 import com.helger.schematron.saxon.SaxonXsltProcessor;
+import com.helger.schotspot.result.model.ResultProcessor;
 
 /**
  * The XSLT processors a Schematron is measured on.
@@ -64,6 +65,15 @@ public enum EXsltProcessor implements IHasID <String>
   public String getDisplayName ()
   {
     return m_sDisplayName;
+  }
+
+  /**
+   * @return This processor as recorded in a result. Never <code>null</code>.
+   */
+  @NonNull
+  public ResultProcessor getAsResultProcessor ()
+  {
+    return new ResultProcessor (m_sID, m_sDisplayName);
   }
 
   @Nullable

@@ -29,7 +29,6 @@ import com.helger.collection.commons.ICommonsList;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.schematron.exchange.PSReader;
 import com.helger.schematron.exchange.SchematronReadException;
-import com.helger.schotspot.model.EQueryBinding;
 import com.helger.schematron.model.AbstractPSPatternLike;
 import com.helger.schematron.model.PSLet;
 import com.helger.schematron.model.PSRule;
@@ -37,6 +36,7 @@ import com.helger.schematron.model.PSSchema;
 import com.helger.schematron.preprocess.PSPreprocessor;
 import com.helger.schematron.preprocess.SchematronPreprocessException;
 import com.helger.schematron.purexslt.binding.PureXsltQueryBindingTransform;
+import com.helger.schotspot.model.EQueryBinding;
 
 /**
  * A Schematron read and preprocessed for the profiler: includes resolved, abstract patterns and

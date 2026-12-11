@@ -68,6 +68,7 @@
     <ph-commons.version>12.9.1</ph-commons.version>
     <ph-schematron.version>11.2.1-SNAPSHOT</ph-schematron.version>
     <phoxtrot.version>0.6.1-SNAPSHOT</phoxtrot.version>
+    <schotspot-result.version>0.1.0-SNAPSHOT</schotspot-result.version>
     <picocli.version>4.7.7</picocli.version>
   </properties>
 
@@ -91,6 +92,13 @@
         <groupId>com.helger.schematron</groupId>
         <artifactId>ph-schematron-bom</artifactId>
         <version>${ph-schematron.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.helger.schotspot</groupId>
+        <artifactId>schotspot-result-bom</artifactId>
+        <version>${schotspot-result.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

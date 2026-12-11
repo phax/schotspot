@@ -32,6 +32,8 @@ import com.helger.collection.commons.ICommonsList;
 import com.helger.io.file.SimpleFileIO;
 import com.helger.json.IJsonObject;
 import com.helger.json.serialize.JsonWriterSettings;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.model.ForkResult;
 
 /**
  * Runs every fork in a new JVM, so that every measurement starts with a fresh heap, fresh JIT state
@@ -114,7 +116,7 @@ public final class ProcessForkExecutor implements IForkExecutor
                                   ForkJson.getAsJson (aRequest).getAsJsonString (JsonWriterSettings.DEFAULT_SETTINGS),
                                   StandardCharsets.UTF_8)
                       .isFailure ())
-        return ForkResult.createError (aRequest.target (),
+        return ForkResult.createError (aRequest.target ().getAsResultTarget (),
                                        aRequest.forkIndex (),
                                        0,
                                        "Failed to write the fork request '" + aRequestFile + "'");
@@ -132,23 +134,23 @@ public final class ProcessForkExecutor implements IForkExecutor
       if (!aProcess.waitFor (m_nTimeoutMinutes, TimeUnit.MINUTES))
       {
         aProcess.destroyForcibly ();
-        return ForkResult.createError (aRequest.target (),
+        return ForkResult.createError (aRequest.target ().getAsResultTarget (),
                                        aRequest.forkIndex (),
                                        0,
                                        "The fork JVM did not finish within " + m_nTimeoutMinutes + " minutes");
       }
       final int nExitCode = aProcess.exitValue ();
-      final IJsonObject aResultJson = ForkJson.readObjectFromFile (aResultFile);
+      final IJsonObject aResultJson = HotspotResultJson.readObjectFromFile (aResultFile);
       if (aResultJson != null)
-        return ForkJson.readResult (aResultJson);
-      return ForkResult.createError (aRequest.target (),
+        return HotspotResultJson.readForkResult (aResultJson);
+      return ForkResult.createError (aRequest.target ().getAsResultTarget (),
                                      aRequest.forkIndex (),
                                      0,
                                      "The fork JVM ended with exit code " + nExitCode + " and no result: " + _getLogTail (aLogFile));
     }
     catch (final IOException | RuntimeException ex)
     {
-      return ForkResult.createError (aRequest.target (),
+      return ForkResult.createError (aRequest.target ().getAsResultTarget (),
                                      aRequest.forkIndex (),
                                      0,
                                      "Failed to run the fork JVM: " + ex.getClass ().getName () + ": " + ex.getMessage ());
@@ -156,7 +158,7 @@ public final class ProcessForkExecutor implements IForkExecutor
     catch (final InterruptedException ex)
     {
       Thread.currentThread ().interrupt ();
-      return ForkResult.createError (aRequest.target (), aRequest.forkIndex (), 0, "Interrupted while waiting for the fork JVM");
+      return ForkResult.createError (aRequest.target ().getAsResultTarget (), aRequest.forkIndex (), 0, "Interrupted while waiting for the fork JVM");
     }
     finally
     {

@@ -21,6 +21,7 @@ import java.util.concurrent.Callable;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.schotspot.CSchotspotVersion;
+import com.helger.schotspot.result.CSchotspotResultVersion;
 
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -62,7 +63,12 @@ public final class SchotspotCli implements Callable <Integer>
     @NonNull
     public String [] getVersion ()
     {
-      return new String [] { "schotspot " + CSchotspotVersion.BUILD_VERSION };
+      return new String [] { "schotspot " + CSchotspotVersion.BUILD_VERSION + " (built " + CSchotspotVersion.BUILD_TIMESTAMP + ")",
+                             "schotspot-result " +
+                             CSchotspotResultVersion.BUILD_VERSION +
+                             " (built " +
+                             CSchotspotResultVersion.BUILD_TIMESTAMP +
+                             ")" };
     }
   }
 

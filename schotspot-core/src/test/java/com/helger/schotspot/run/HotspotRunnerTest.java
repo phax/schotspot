@@ -26,13 +26,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.helger.schotspot.CSchotspotTestFiles;
-import com.helger.schotspot.bench.BenchmarkResult;
-import com.helger.schotspot.bench.TargetBenchmarkResult;
 import com.helger.schotspot.model.EDispatchStyle;
-import com.helger.schotspot.model.EExpressionKind;
-import com.helger.schotspot.profile.ExpressionProfile;
-import com.helger.schotspot.profile.ProfileResult;
-import com.helger.schotspot.result.HotspotResultJson;
+import com.helger.schotspot.result.analysis.ResultAnalyzer;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.model.BenchmarkResult;
+import com.helger.schotspot.result.model.EExpressionKind;
+import com.helger.schotspot.result.model.ExpressionProfile;
+import com.helger.schotspot.result.model.FidelityResult;
+import com.helger.schotspot.result.model.HotspotRunResult;
+import com.helger.schotspot.result.model.ProfileResult;
+import com.helger.schotspot.result.model.TargetBenchmarkResult;
 
 /**
  * Runs all targets and both profiles on the simple Schematron, in this JVM with tiny iterations:
@@ -51,7 +54,7 @@ public final class HotspotRunnerTest
                                                                CSchotspotTestFiles.getSimpleDocuments (),
                                                                CSchotspotTestFiles.createFastSettings (),
                                                                null);
-    for (final String sWarning : aResult.warnings ())
+    for (final String sWarning : new ResultAnalyzer ().getAllWarnings (aResult))
       LOGGER.info ("Warning: " + sWarning);
 
     final BenchmarkResult aBenchmark = aResult.benchmark ();
@@ -73,14 +76,14 @@ public final class HotspotRunnerTest
     assertEquals (2, aResult.profiles ().size ());
     for (final EDispatchStyle eStyle : EDispatchStyle.values ())
     {
-      final FidelityResult aFidelity = aResult.getFidelity (eStyle);
+      final FidelityResult aFidelity = aResult.getFidelity (eStyle.getID ());
       assertNotNull (aFidelity);
       assertTrue (eStyle + ": " + aFidelity, aFidelity.isFaithful ());
     }
 
     // SchXslt2 matches the second rule of pattern "line" on every line (suppressed), ISO does not
-    final ProfileResult aIso = aResult.getProfile (EDispatchStyle.ISO);
-    final ProfileResult aSchXslt2 = aResult.getProfile (EDispatchStyle.SCHXSLT2);
+    final ProfileResult aIso = aResult.getProfile (EDispatchStyle.ISO.getID ());
+    final ProfileResult aSchXslt2 = aResult.getProfile (EDispatchStyle.SCHXSLT2.getID ());
     final ExpressionProfile aIsoRule2 = aIso.expressions ()
                                             .findFirst (x -> x.ref ().getKey ().equals ("line/#2/rule-context"));
     final ExpressionProfile aSchXslt2Rule2 = aSchXslt2.expressions ()

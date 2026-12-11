@@ -29,6 +29,7 @@ import com.helger.schotspot.bench.BenchmarkSettings;
 import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.model.EXsltProcessor;
 import com.helger.schotspot.profile.ProfileSettings;
+import com.helger.schotspot.result.model.RunSettingsInfo;
 
 /**
  * All settings of one run: which dispatch styles and processors are measured, whether the
@@ -141,6 +142,29 @@ public final class HotspotSettings
     m_aBenchmarkSettings = bQuick ? BenchmarkSettings.createQuick () : BenchmarkSettings.createDefault ();
     m_aProfileSettings = bQuick ? ProfileSettings.createQuick () : ProfileSettings.createDefault ();
     return this;
+  }
+
+  /**
+   * @return These settings as plain data for the result. Never <code>null</code>.
+   */
+  @NonNull
+  public RunSettingsInfo getAsRunSettingsInfo ()
+  {
+    return new RunSettingsInfo (m_aStyles.getAllMapped (EDispatchStyle::getID),
+                                m_aProcessors.getAllMapped (EXsltProcessor::getID),
+                                m_bQuick,
+                                m_bBenchmarkEnabled,
+                                m_bProfileEnabled,
+                                m_aBenchmarkSettings.getForks (),
+                                m_aBenchmarkSettings.getWarmupIterations (),
+                                m_aBenchmarkSettings.getMaxWarmupIterations (),
+                                m_aBenchmarkSettings.getMeasurementIterations (),
+                                m_aBenchmarkSettings.getIterationMillis (),
+                                m_aBenchmarkSettings.getSteadyStateThreshold (),
+                                m_aBenchmarkSettings.isGcBetweenIterations (),
+                                m_aBenchmarkSettings.isForkJvm (),
+                                m_aProfileSettings.getWarmupMillis (),
+                                m_aProfileSettings.getMeasuredRounds ());
   }
 
   /**

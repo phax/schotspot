@@ -23,6 +23,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.schotspot.model.BenchmarkTarget;
+import com.helger.schotspot.result.model.BenchmarkResult;
 
 /**
  * Measures the end-to-end validation time of a Schematron on several targets. The default

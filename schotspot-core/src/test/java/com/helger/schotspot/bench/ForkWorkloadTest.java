@@ -32,6 +32,9 @@ import com.helger.schotspot.CSchotspotTestFiles;
 import com.helger.schotspot.model.BenchmarkTarget;
 import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.model.EXsltProcessor;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.model.ForkResult;
+import com.helger.schotspot.result.model.IterationResult;
 
 /**
  * Test class for {@link ForkWorkload}, {@link ForkJson} and {@link ProcessForkExecutor}.
@@ -123,7 +126,8 @@ public final class ForkWorkloadTest
     assertEquals (3, aResult.documents ().size ());
     assertTrue (aResult.outputStable ());
     // Round trip of the result
-    assertEquals (ForkJson.getAsJson (aResult).getAsJsonString (),
-                  ForkJson.getAsJson (ForkJson.readResult (ForkJson.getAsJson (aResult))).getAsJsonString ());
+    assertEquals (HotspotResultJson.getAsJson (aResult).getAsJsonString (),
+                  HotspotResultJson.getAsJson (HotspotResultJson.readForkResult (HotspotResultJson.getAsJson (aResult)))
+                                   .getAsJsonString ());
   }
 }

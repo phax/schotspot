@@ -25,8 +25,8 @@ import com.helger.base.rt.PropertiesHelper;
 import com.helger.io.resource.ClassPathResource;
 
 /**
- * Contains the version of schotspot, read from
- * <code>schotspot-version.properties</code>, which Maven filters at build time.
+ * Contains the version constants of schotspot, read from <code>schotspot-version.properties</code>,
+ * which Maven filters at build time.
  *
  * @author Philip Helger
  */
@@ -35,22 +35,34 @@ public final class CSchotspotVersion
 {
   /** Current version - from properties file */
   public static final String BUILD_VERSION;
+  /** Build timestamp - from properties file */
+  public static final String BUILD_TIMESTAMP;
 
   private static final Logger LOGGER = LoggerFactory.getLogger (CSchotspotVersion.class);
 
   static
   {
     String sProjectVersion = null;
+    String sProjectTimestamp = null;
     final NonBlockingProperties p = PropertiesHelper.loadProperties (ClassPathResource.getInputStream ("schotspot-version.properties",
                                                                                                        CSchotspotVersion.class.getClassLoader ()));
     if (p != null)
+    {
       sProjectVersion = p.get ("version");
+      sProjectTimestamp = p.get ("timestamp");
+    }
     if (sProjectVersion == null)
     {
       sProjectVersion = "undefined";
-      LOGGER.warn ("Failed to load the schotspot version number");
+      LOGGER.warn ("Failed to load schotspot version number");
     }
     BUILD_VERSION = sProjectVersion;
+    if (sProjectTimestamp == null)
+    {
+      sProjectTimestamp = "undefined";
+      LOGGER.warn ("Failed to load schotspot build timestamp");
+    }
+    BUILD_TIMESTAMP = sProjectTimestamp;
   }
 
   private CSchotspotVersion ()

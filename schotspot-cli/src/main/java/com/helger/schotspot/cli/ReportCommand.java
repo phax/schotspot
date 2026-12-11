@@ -20,8 +20,8 @@ import java.io.File;
 import java.io.PrintWriter;
 import java.util.concurrent.Callable;
 
-import com.helger.schotspot.result.HotspotMarkdownWriter;
-import com.helger.schotspot.result.HotspotResultJson;
+import com.helger.schotspot.result.json.HotspotResultJson;
+import com.helger.schotspot.result.markdown.HotspotMarkdownWriter;
 
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;

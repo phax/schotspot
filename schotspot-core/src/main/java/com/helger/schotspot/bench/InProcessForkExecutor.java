@@ -19,6 +19,7 @@ package com.helger.schotspot.bench;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.concurrent.Immutable;
+import com.helger.schotspot.result.model.ForkResult;
 
 /**
  * Runs every fork in this JVM. The forks then share heap and JIT state with each other and with

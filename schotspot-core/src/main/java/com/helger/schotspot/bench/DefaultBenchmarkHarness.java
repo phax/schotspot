@@ -29,6 +29,9 @@ import com.helger.collection.commons.CommonsLinkedHashMap;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.collection.commons.ICommonsOrderedMap;
 import com.helger.schotspot.model.BenchmarkTarget;
+import com.helger.schotspot.result.model.BenchmarkResult;
+import com.helger.schotspot.result.model.ForkResult;
+import com.helger.schotspot.result.model.TargetBenchmarkResult;
 
 /**
  * The default benchmark harness: runs the forks one after the other (never in parallel, which would
@@ -102,7 +105,7 @@ public final class DefaultBenchmarkHarness implements IBenchmarkHarness
     }
 
     final ICommonsList <TargetBenchmarkResult> aResults = new CommonsArrayList <> ();
-    aForks.forEach ( (k, v) -> aResults.add (new TargetBenchmarkResult (k, v)));
+    aForks.forEach ( (k, v) -> aResults.add (new TargetBenchmarkResult (k.getAsResultTarget (), v)));
     return new BenchmarkResult (aResults);
   }
 }

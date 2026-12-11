@@ -39,7 +39,11 @@ import com.helger.schematron.enginefactory.SchematronEngineFactory;
 import com.helger.schematron.enginefactory.SchematronEngineResource;
 import com.helger.schematron.enginefactory.SchematronEngineSettings;
 import com.helger.schotspot.model.BenchmarkTarget;
-import com.helger.schotspot.svrl.SvrlSummary;
+import com.helger.schotspot.result.model.ForkResult;
+import com.helger.schotspot.result.model.IterationResult;
+import com.helger.schotspot.result.model.ResultTarget;
+import com.helger.schotspot.result.model.SvrlSummary;
+import com.helger.schotspot.svrl.SvrlSummaryCreator;
 import com.sun.management.ThreadMXBean;
 
 /**
@@ -125,7 +129,7 @@ public final class ForkWorkload
       final Document aSVRL = aResource.applySchematronValidation (aXml);
       if (aSVRL == null)
         return SvrlSummary.createError ("No SVRL was created");
-      return SvrlSummary.create (aSVRL);
+      return SvrlSummaryCreator.create (aSVRL);
     }
     catch (final Exception ex)
     {
@@ -286,6 +290,7 @@ public final class ForkWorkload
   {
     ValueEnforcer.notNull (aRequest, "Request");
     final BenchmarkTarget aTarget = aRequest.target ();
+    final ResultTarget aResultTarget = aTarget.getAsResultTarget ();
     final int nForkIndex = aRequest.forkIndex ();
 
     if (ManagementFactory.getThreadMXBean () instanceof final ThreadMXBean aBean &&
@@ -306,18 +311,18 @@ public final class ForkWorkload
     }
     catch (final RuntimeException ex)
     {
-      return ForkResult.createError (aTarget,
+      return ForkResult.createError (aResultTarget,
                                      nForkIndex,
                                      System.nanoTime () - nSetupStart,
                                      ex.getClass ().getName () + ": " + ex.getMessage ());
     }
     final long nSetupNanos = System.nanoTime () - nSetupStart;
     if (aEngineRes.hasAnyError ())
-      return ForkResult.createError (aTarget, nForkIndex, nSetupNanos, _getErrorText (aEngineRes));
+      return ForkResult.createError (aResultTarget, nForkIndex, nSetupNanos, _getErrorText (aEngineRes));
     final ISchematronResource aResource = aEngineRes.resource ();
     // A missing or unreadable Schematron is not always reported as error by the engine factory
     if (!aResource.isValidSchematron ())
-      return ForkResult.createError (aTarget,
+      return ForkResult.createError (aResultTarget,
                                      nForkIndex,
                                      nSetupNanos,
                                      "The Schematron '" + aRequest.schematronFile () + "' could not be prepared");
@@ -370,7 +375,7 @@ public final class ForkWorkload
           bStable = false;
       }
 
-      return new ForkResult (aTarget,
+      return new ForkResult (aResultTarget,
                              nForkIndex,
                              null,
                              nSetupNanos,
@@ -383,7 +388,7 @@ public final class ForkWorkload
     }
     catch (final RuntimeException ex)
     {
-      return ForkResult.createError (aTarget,
+      return ForkResult.createError (aResultTarget,
                                      nForkIndex,
                                      nSetupNanos,
                                      ex.getClass ().getName () + ": " + ex.getMessage ());

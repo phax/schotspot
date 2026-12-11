@@ -48,16 +48,19 @@ import com.helger.phoxtrot.xslt.XsltEvaluation;
 import com.helger.phoxtrot.xslt.XsltExecutable;
 import com.helger.phoxtrot.xslt.XsltTransformRequest;
 import com.helger.phoxtrot.xslt.compile.FileResourceResolver;
-import com.helger.schotspot.model.EDispatchStyle;
-import com.helger.schotspot.model.EExpressionKind;
-import com.helger.schotspot.model.ExpressionRef;
-import com.helger.schotspot.schematron.QNameHelper;
-import com.helger.schotspot.schematron.SchematronModel;
 import com.helger.schematron.model.AbstractPSPatternLike;
 import com.helger.schematron.model.PSAssertReport;
 import com.helger.schematron.model.PSGroup;
 import com.helger.schematron.model.PSLet;
 import com.helger.schematron.model.PSRule;
+import com.helger.schotspot.model.EDispatchStyle;
+import com.helger.schotspot.result.model.DocumentProfile;
+import com.helger.schotspot.result.model.EExpressionKind;
+import com.helger.schotspot.result.model.ExpressionProfile;
+import com.helger.schotspot.result.model.ExpressionRef;
+import com.helger.schotspot.result.model.ProfileResult;
+import com.helger.schotspot.schematron.QNameHelper;
+import com.helger.schotspot.schematron.SchematronModel;
 import com.sun.management.ThreadMXBean;
 
 /**
@@ -652,7 +655,7 @@ public final class ExpressionProfiler
                                             bDeterministic,
                                             aAcc.m_sError));
     }
-    return new ProfileResult (m_eStyle,
+    return new ProfileResult (m_eStyle.getAsResultStyle (),
                               nMeasuredRounds,
                               m_bVisitAttributes,
                               m_aThreadBean != null,
