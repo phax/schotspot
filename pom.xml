@@ -42,9 +42,9 @@
   </licenses>
 
   <scm>
-    <connection>scm:git:git@github.com:phax/schotspot.git</connection>
-    <developerConnection>scm:git:git@github.com:phax/schotspot.git</developerConnection>
-    <url>http://github.com/phax/schotspot</url>
+    <connection>scm:git:https://github.com/phax/schotspot.git</connection>
+    <developerConnection>scm:git:https://github.com/phax/schotspot.git</developerConnection>
+    <url>https://github.com/phax/schotspot</url>
     <tag>HEAD</tag>
   </scm>
 
