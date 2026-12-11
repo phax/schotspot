@@ -41,6 +41,90 @@ java -jar schotspot-cli-full.jar report result.json
 script `examples/run-peppol-example.sh`, which analyses them with the locally built client.
 Directories given as documents are searched recursively for `*.xml`.
 
+## Command line
+
+```
+java -jar schotspot-cli-full.jar COMMAND [OPTIONS] [PARAMETERS]
+```
+
+| Command | Purpose |
+|---|---|
+| `run` | Benchmark and profile a Schematron, write the result as JSON and Markdown |
+| `compare` | Compare a result with a baseline result |
+| `report` | Re-create the Markdown report of a JSON result |
+| `help [COMMAND]` | Print the usage of the client or of a command |
+
+`-h` / `--help` and `-V` / `--version` work on the client and on every command. Without a command the usage is printed
+(exit code 2).
+
+### `run`
+
+```
+java -jar schotspot-cli-full.jar run [OPTIONS] SCHEMATRON XML...
+```
+
+| Parameter | Description |
+|---|---|
+| `SCHEMATRON` | The Schematron file. |
+| `XML...` | One or more documents to validate: files or directories (searched recursively for `*.xml`, sorted by path). |
+
+| Option | Default | With `--quick` | Description |
+|---|---:|---:|---|
+| `-o`, `--out DIR` | `schotspot-results` | | The output folder (created if needed). |
+| `--name NAME` | Schematron base name + `-yyyyMMdd-HHmmss` | | The base name of the output files `NAME.json` and `NAME.md`. |
+| `--quick` | | | Quick overview with the values of the column "With `--quick`". Less reliable numbers. |
+| `--style STYLE` | all | | The dispatch styles to measure: `iso`, `schxslt2`. Comma separated or repeated. |
+| `--processor PROCESSOR` | all | | The XSLT processors to measure: `saxon`, `phoxtrot`. Comma separated or repeated. |
+| `--no-benchmark` | | | Skip the end-to-end benchmark (only profile). |
+| `--no-profile` | | | Skip the per-expression profile (only benchmark). |
+| `--forks N` | 3 | 1 | Forks (fresh JVMs) per target. |
+| `--warmup N` | 5 | 2 | Minimum warm-up iterations. |
+| `--max-warmup N` | 20 | 4 | Maximum warm-up iterations if the times are not steady. |
+| `--iterations N` | 10 | 5 | Measured iterations per fork. |
+| `--iteration-ms MS` | 1000 | 500 | Minimum duration of an iteration. |
+| `--heap-mb MB` | maximum heap of the calling JVM | | Heap of the forked JVMs (`-Xms` and `-Xmx`). |
+| `--jvm-arg ARG` | | | An additional argument of the forked JVMs, e.g. `--jvm-arg=-XX:+UseParallelGC`. Repeatable. |
+| `--fork-timeout-min MIN` | 60 | | Timeout of one forked JVM in minutes. |
+| `--no-fork` | | | Run the benchmark in the calling JVM (debugging only - the numbers are not comparable). |
+| `--profile-warmup-ms MS` | 5000 | 1000 | Minimum warm-up of the profile. |
+| `--profile-rounds N` | 3 | 1 | Measured rounds of the profile. |
+
+An explicitly given value wins over the `--quick` value. The values of `--style` and `--processor` are case-insensitive.
+`--no-benchmark` together with `--no-profile` is rejected.
+
+### `compare`
+
+```
+java -jar schotspot-cli-full.jar compare [OPTIONS] BASELINE CURRENT
+```
+
+| Parameter / Option | Description |
+|---|---|
+| `BASELINE` | The JSON result of the baseline run. |
+| `CURRENT` | The JSON result of the current run. |
+| `-o`, `--out FILE` | Write the comparison as Markdown to `FILE` and as JSON next to it (same name, extension `.json`). Default: print the Markdown. |
+| `--fail-on-regression` | Exit with code 1 if a target is significantly slower. |
+
+### `report`
+
+```
+java -jar schotspot-cli-full.jar report [OPTIONS] RESULT
+```
+
+| Parameter / Option | Description |
+|---|---|
+| `RESULT` | The JSON result of `run`. |
+| `-o`, `--out FILE` | Write the Markdown to `FILE`. Default: print it. |
+
+### Exit codes
+
+| Code | Meaning |
+|---:|---|
+| 0 | Success |
+| 1 | An expectation was not met: `compare --fail-on-regression` found a significantly slower target |
+| 2 | Invalid command line, including no XML documents found, an invalid setting value, or `--no-benchmark` with `--no-profile` |
+| 3 | A file does not exist or cannot be read, or another technical error |
+
 ## What is measured
 
 ### End-to-end benchmark
