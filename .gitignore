@@ -1,0 +1,15 @@
+.claude/
+.idea/
+.settings/
+target/
+
+*.iml
+.pmd
+.project
+.classpath
+.factorypath
+.DS_Store
+
+dependency-reduced-pom.xml
+# Default output folder of the command line client
+schotspot-results/
