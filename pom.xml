@@ -30,7 +30,7 @@
   <packaging>pom</packaging>
   <name>schotspot-parent-pom</name>
   <description>Base POM to build schotspot - measures the execution performance of a Schematron and finds its performance hotspots</description>
-  <url>https://github.com/phax/ph-schematron-hotspot</url>
+  <url>https://github.com/phax/schotspot</url>
   <inceptionYear>2026</inceptionYear>
 
   <licenses>
@@ -42,9 +42,9 @@
   </licenses>
 
   <scm>
-    <connection>scm:git:git@github.com:phax/ph-schematron-hotspot.git</connection>
-    <developerConnection>scm:git:git@github.com:phax/ph-schematron-hotspot.git</developerConnection>
-    <url>http://github.com/phax/ph-schematron-hotspot</url>
+    <connection>scm:git:git@github.com:phax/schotspot.git</connection>
+    <developerConnection>scm:git:git@github.com:phax/schotspot.git</developerConnection>
+    <url>http://github.com/phax/schotspot</url>
     <tag>HEAD</tag>
   </scm>
 

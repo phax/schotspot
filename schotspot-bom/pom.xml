@@ -31,7 +31,7 @@
   <packaging>pom</packaging>
   <name>schotspot-bom</name>
   <description>Bill of Materials for all schotspot artifacts</description>
-  <url>https://github.com/phax/ph-schematron-hotspot</url>
+  <url>https://github.com/phax/schotspot</url>
   <inceptionYear>2026</inceptionYear>
 
   <licenses>
