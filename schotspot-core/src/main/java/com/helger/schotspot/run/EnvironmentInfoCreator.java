@@ -30,7 +30,6 @@ import com.helger.collection.commons.CommonsLinkedHashMap;
 import com.helger.collection.commons.ICommonsOrderedMap;
 import com.helger.io.resource.ClassPathResource;
 import com.helger.schotspot.CSchotspotVersion;
-import com.helger.schotspot.result.CSchotspotResultVersion;
 import com.helger.schotspot.result.model.EnvironmentInfo;
 
 import net.sf.saxon.Version;
@@ -84,7 +83,6 @@ public final class EnvironmentInfoCreator
   {
     final ICommonsOrderedMap <String, String> aVersions = new CommonsLinkedHashMap <> ();
     aVersions.put ("schotspot", CSchotspotVersion.BUILD_VERSION);
-    aVersions.put ("schotspot-result", CSchotspotResultVersion.BUILD_VERSION);
     aVersions.put ("ph-schematron", _getMavenVersion ("com.helger.schematron", "ph-schematron-api"));
     aVersions.put ("phoxtrot", _getMavenVersion ("com.helger.phoxtrot", "phoxtrot-xslt"));
     // The Saxon jar contains no Maven properties

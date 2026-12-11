@@ -108,10 +108,19 @@ iteration of every fork, and the profiles. `compare` reports
 
 The comparison is written as Markdown and JSON; `--fail-on-regression` makes it usable in CI.
 
-The result model, its JSON format, the derived statistics and warnings, the comparison and the Markdown reports are a
-library of their own, [schotspot-result](https://github.com/phax/schotspot-result), so that results can be read,
-analysed and compared without any Schematron or XSLT engine. The warnings are not stored as truth in a result: they are
-derived from its data (`ResultAnalyzer`, thresholds configurable) every time it is read.
+The result model, its JSON format, the derived statistics and warnings, the comparison and the Markdown reports are the
+module `schotspot-result`, which depends on ph-commons only, so that results can be read, analysed and compared without
+any Schematron or XSLT engine.
+
+The result format:
+
+- One JSON object per run with a `formatVersion` (currently 1); the reader rejects unknown versions. All names are in
+  `CSchotspotResult`. All times are nanoseconds, all sizes bytes.
+- Only data that cannot be derived is the truth: every iteration of every fork, the output of every document, the
+  profiles. The `summary` objects (statistics) and `warnings` are written for convenience and ignored by the reader;
+  they are recomputed from the raw data (`ResultAnalyzer`, thresholds configurable), so a result can be analysed again
+  with other thresholds. `notes` keeps the messages of a run that cannot be derived (e.g. a profile that failed).
+- The Schematron and the documents are identified by their SHA-256, so that runs can be matched even if files moved.
 
 ## Docker
 
@@ -151,8 +160,8 @@ is built); the forked benchmark JVMs do not use it, so the cold numbers are thos
 </dependency>
 ```
 
-The BOM `com.helger.schotspot:schotspot-bom` manages the versions of all modules. `schotspot-core` depends on
-`schotspot-result`, which has the result classes used below.
+The BOM `com.helger.schotspot:schotspot-bom` manages the versions of all modules. To only read, analyse and compare
+results, `schotspot-result` is enough.
 
 ```java
 final HotspotSettings aSettings = new HotspotSettings ().setQuick (false);
@@ -164,13 +173,15 @@ final String sReport = HotspotMarkdownWriter.getAsMarkdown (aResult);
 final RunComparison aComparison = RunComparator.compare (HotspotResultJson.readFromFile (aBaselineFile), aResult);
 ```
 
-The versions of the libraries are available as `CSchotspotVersion.BUILD_VERSION` / `BUILD_TIMESTAMP` (and
-`CSchotspotResultVersion` of schotspot-result); `schotspot --version` prints both.
+The version is available as `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `schotspot --version` prints
+them.
 
 Modules:
 
-- `schotspot-core` - the library: benchmark harness (`bench`), profiler (`profile`), run orchestration (`run`); it
-  produces the result model of schotspot-result
+- `schotspot-result` - the results without any engine: model, statistics (`stats`), JSON (`json`), warnings and
+  fidelity check (`analysis`), comparison (`compare`), Markdown (`markdown`)
+- `schotspot-core` - the measurement: benchmark harness (`bench`), profiler (`profile`), run orchestration (`run`); it
+  produces the results of `schotspot-result`
 - `schotspot-cli` - the command line client (picocli), with the shaded `schotspot-cli-full.jar` and the `Dockerfile`
 - `schotspot-bom` - the bill of materials
 
@@ -197,9 +208,8 @@ v0.1.0 - work in progress
 * Initial version: end-to-end benchmark of the ISO skeleton and SchXslt2 on Saxon and phoxtrot in forked JVMs with
   steady-state warm-up, per-expression profile for both dispatch styles with a fidelity check, JSON results, Markdown
   reports and the comparison of runs
-* The result model, JSON format, statistics, warnings, comparison and Markdown reports are in the separate library
-  schotspot-result
-* Added the version constants `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `--version` prints them and the
-  version of schotspot-result
+* The result model, JSON format, statistics, warnings, comparison and Markdown reports are the module
+  `schotspot-result`, without any Schematron or XSLT engine
+* Added the version constants `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `--version` prints them
 * Added the Docker image `phelger/schotspot` of the command line client (`schotspot-cli/Dockerfile`, built with
   `docker/build-all.sh`)

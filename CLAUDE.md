@@ -6,22 +6,31 @@ dispatch style. It only measures and reports; it never changes a Schematron and 
 README describes the measurement protocol; keep it in line with the code.
 
 - Build: `mvn install` (JDK 21, `j21`). Parent `com.helger:parent-pom:3.2.0`; groupId `com.helger.schotspot`, modules
-  `schotspot-bom`, `schotspot-core` (library), `schotspot-cli` (picocli, shaded `target/schotspot-cli-full.jar`),
+  `schotspot-bom`, `schotspot-result` (results, no engine), `schotspot-core` (measurement), `schotspot-cli` (picocli,
+  shaded `target/schotspot-cli-full.jar`),
   packages `com.helger.schotspot.*`. Licence Apache 2.0, header "Philip Helger" (`src/etc/license-template.txt`;
   `python3 src/etc/add_license_headers.py` adds it to new Java files; other files need the XML/properties comment
   header, the licence plugin checks them).
-- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT, phoxtrot 0.6.1-SNAPSHOT,
-  schotspot-result 0.1.0-SNAPSHOT (BOM import; sibling SNAPSHOTs, install them locally with `mvn install` in the
-  sibling checkout - `../schotspot-result` first), ph-commons as used by ph-schematron.
-- The result side lives in `../schotspot-result` (package `com.helger.schotspot.result`, no engine dependency): the
-  result model (`model`: `HotspotRunResult`, forks, iterations, profiles, fidelity, `ResultStyle` / `ResultProcessor`
-  / `ResultTarget`), statistics, JSON codec (`HotspotResultJson`, names in `CSchotspotResult`), `ResultAnalyzer`
-  (warnings), `FidelityChecker`, comparison and Markdown. Changes of the result or its format belong there; this
-  repository only produces results. The engine enums map to the result model with `getAsResultStyle` /
-  `getAsResultProcessor` / `getAsResultTarget`; `SvrlSummaryCreator` (needs the SVRL DOM),
-  `EnvironmentInfoCreator` (needs Saxon) and `HotspotSettings.getAsRunSettingsInfo` stay here.
-- Version handling as in ph-schematron / phase4: `CSchotspotVersion.BUILD_VERSION` / `BUILD_TIMESTAMP` from the
-  filtered `schotspot-version.properties`; `--version` prints them and those of `CSchotspotResultVersion`.
+- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT, phoxtrot 0.6.1-SNAPSHOT (sibling
+  SNAPSHOTs, install them locally with `mvn install` in the sibling checkout), ph-commons as used by ph-schematron.
+- Module `schotspot-result` (package `com.helger.schotspot.result`, ph-commons only - never add an engine, Saxon or
+  phoxtrot dependency there): the result model (`model`: `HotspotRunResult`, forks, iterations, profiles, fidelity,
+  `ResultStyle` / `ResultProcessor` / `ResultTarget` as plain ID + display name), `stats` (`SampleStatistics`), `json`
+  (`HotspotResultJson`, `RunComparisonJson`; all names in `CSchotspotResult`), `analysis` (`ResultAnalyzer`,
+  `FidelityChecker`), `compare`, `markdown`, `util`. `schotspot-core` only produces results: the engine enums map to
+  the result model with `getAsResultStyle` / `getAsResultProcessor` / `getAsResultTarget`; `SvrlSummaryCreator`
+  (needs the SVRL DOM), `EnvironmentInfoCreator` (needs Saxon) and `HotspotSettings.getAsRunSettingsInfo` stay in
+  core. No renderings besides Markdown for now (user decision 2026-12-11).
+- Result format: only non-derivable data is stored; statistics, warnings and verdicts are always recomputed from the
+  raw fork data (`summary` and `warnings` in the JSON are convenience, the reader ignores them; `notes` are the
+  non-derivable messages). Format version `CSchotspotResult.FORMAT_VERSION` - raise it on incompatible changes. A
+  round trip must give the identical JSON (`HotspotResultJsonTest`; compare writer output, not a re-serialised
+  parsed file - the JSON reader keeps numbers as written). Fixture
+  `schotspot-result/src/test/resources/results/simple-quick.json`: a real `run --quick --forks 2` on the test
+  Schematron, written with relative paths from `schotspot-core`; regenerate it when the format changes, it must
+  contain no absolute or personal paths.
+- Version handling as in ph-schematron / phase4: `CSchotspotVersion.BUILD_VERSION` / `BUILD_TIMESTAMP` (in
+  `schotspot-result`, the lowest module) from the filtered `schotspot-version.properties`; `--version` prints them.
 - Origin: the measuring parts of `../schopti` (playground project), copied and reworked, not a dependency.
 - Saxon comes in through `ph-schematron-saxon` (ph-schematron decides its version, it is not in its BOM); the only
   direct use is `net.sf.saxon.Version` in `EnvironmentInfoCreator` (the Saxon jar has no Maven properties).
@@ -44,7 +53,7 @@ README describes the measurement protocol; keep it in line with the code.
   of all patterns in document order, first match per pattern fires, later matches suppressed but evaluated, group
   rules always fire. Lets with element content without `as`: document node on ISO, `node()*` on SchXslt2. Only the
   ISO style predeclares the `xs` prefix (SchXslt2 rejects Schematrons that use it undeclared). The fidelity check
-  (`FidelityChecker` of schotspot-result, reference chosen in `HotspotRunner`) compares result IDs per document with
+  (`FidelityChecker` in `schotspot-result`, reference chosen in `HotspotRunner`) compares result IDs per document with
   a real pipeline of the same style; results without ID are compared as `?`.
 - Verified (2026-12-11) against the real-world Schematrons of the schopti corpus (EN 16931 UBL/CII, Peppol BIS,
   XRechnung, EHF Order, SimplerInvoicing, Peppol T111): both styles faithful on all documents. Factur-X runs on ISO
@@ -59,6 +68,8 @@ README describes the measurement protocol; keep it in line with the code.
 - Benchmarks on the development machine are noisy (5-30 %); the warnings in the report exist for that reason. Do not
   run benchmarks while another build runs; run long benchmarks from a copy of the shaded jar (Eclipse may rebuild
   `target/classes`).
+- Reports mask every value with `MarkdownHelper` (`getText`/`getCode` outside tables, `getTableText`/`getTableCode` in
+  table cells). Never write a value or a backtick span by hand.
 - Tests: JUnit 4. Tests run the benchmark in this JVM with tiny iterations (mechanics only); `ForkWorkloadTest`
   starts one real fork; `RunResultIntegrationTest` checks the result library on real data. The test Schematron
   `simple/orders.sch` exists in both modules (core and cli); the Docker image downloads the core copy from the release
