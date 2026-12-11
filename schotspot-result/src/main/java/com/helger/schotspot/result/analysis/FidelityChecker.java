@@ -53,26 +53,27 @@ public final class FidelityChecker
                                                     @NonNull final List <String> aSortedB)
   {
     final ICommonsList <String> ret = new CommonsArrayList <> ();
-    int i = 0;
-    int j = 0;
-    while (i < aSortedA.size ())
+    int nIndexA = 0;
+    int nIndexB = 0;
+    while (nIndexA < aSortedA.size ())
     {
-      if (j >= aSortedB.size ())
+      if (nIndexB >= aSortedB.size ())
       {
-        ret.add (aSortedA.get (i++));
+        ret.add (aSortedA.get (nIndexA++));
         continue;
       }
-      final int nCmp = aSortedA.get (i).compareTo (aSortedB.get (j));
+
+      final int nCmp = aSortedA.get (nIndexA).compareTo (aSortedB.get (nIndexB));
       if (nCmp == 0)
       {
-        i++;
-        j++;
+        nIndexA++;
+        nIndexB++;
       }
       else
         if (nCmp < 0)
-          ret.add (aSortedA.get (i++));
+          ret.add (aSortedA.get (nIndexA++));
         else
-          j++;
+          nIndexB++;
     }
     return ret;
   }
@@ -117,8 +118,8 @@ public final class FidelityChecker
                                          new CommonsArrayList <> (),
                                          new CommonsArrayList <> (),
                                          "The pipeline failed: " +
-                                                                    aPipeline.errorMessage () +
-                                                                    (bEqual ? "" : "; the profiler had no error")));
+                                                                     aPipeline.errorMessage () +
+                                                                     (bEqual ? "" : "; the profiler had no error")));
         continue;
       }
       final ICommonsList <String> aPipelineIDs = SvrlSummary.getNormalisedIDs (aPipeline.resultIDs ());

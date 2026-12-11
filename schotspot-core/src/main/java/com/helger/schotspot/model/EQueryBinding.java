@@ -66,8 +66,8 @@ public enum EQueryBinding implements IHasID <String>
   }
 
   /**
-   * Resolve the value of a <code>queryBinding</code> attribute. The comparison ignores case, as
-   * the engines of ph-schematron do.
+   * Resolve the value of a <code>queryBinding</code> attribute. The comparison ignores case, as the
+   * engines of ph-schematron do.
    *
    * @param sQueryBinding
    *        The attribute value. May be <code>null</code>.
@@ -79,6 +79,7 @@ public enum EQueryBinding implements IHasID <String>
   {
     if (StringHelper.isEmpty (sQueryBinding))
       return XSLT1;
+
     return EnumHelper.getFromIDCaseInsensitiveOrNull (EQueryBinding.class, sQueryBinding.trim ());
   }
 }

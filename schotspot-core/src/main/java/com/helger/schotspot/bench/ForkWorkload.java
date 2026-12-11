@@ -289,6 +289,7 @@ public final class ForkWorkload
   public static ForkResult run (@NonNull final ForkRequest aRequest)
   {
     ValueEnforcer.notNull (aRequest, "Request");
+
     final BenchmarkTarget aTarget = aRequest.target ();
     final ResultTarget aResultTarget = aTarget.getAsResultTarget ();
     final int nForkIndex = aRequest.forkIndex ();
@@ -319,6 +320,7 @@ public final class ForkWorkload
     final long nSetupNanos = System.nanoTime () - nSetupStart;
     if (aEngineRes.hasAnyError ())
       return ForkResult.createError (aResultTarget, nForkIndex, nSetupNanos, _getErrorText (aEngineRes));
+
     final ISchematronResource aResource = aEngineRes.resource ();
     // A missing or unreadable Schematron is not always reported as error by the engine factory
     if (!aResource.isValidSchematron ())

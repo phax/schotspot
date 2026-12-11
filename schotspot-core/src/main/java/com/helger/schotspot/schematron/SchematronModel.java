@@ -27,6 +27,7 @@ import com.helger.base.string.StringHelper;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.io.resource.FileSystemResource;
+import com.helger.schematron.CSchematron;
 import com.helger.schematron.exchange.PSReader;
 import com.helger.schematron.exchange.SchematronReadException;
 import com.helger.schematron.model.AbstractPSPatternLike;
@@ -68,10 +69,12 @@ public final class SchematronModel
   private static ICommonsList <String> _getProfilerLimitations (@NonNull final PSSchema aSchema)
   {
     final ICommonsList <String> ret = new CommonsArrayList <> ();
-    if (StringHelper.isNotEmpty (aSchema.getDefaultPhase ()) && !"#ALL".equals (aSchema.getDefaultPhase ()))
+    if (StringHelper.isNotEmpty (aSchema.getDefaultPhase ()) &&
+        !CSchematron.PHASE_ALL.equals (aSchema.getDefaultPhase ()))
       ret.add ("The default phase '" +
                aSchema.getDefaultPhase () +
                "' is ignored by the profiler: it evaluates all patterns, the pipelines only the active ones");
+
     final ICommonsList <AbstractPSPatternLike> aPatterns = new CommonsArrayList <> ();
     aPatterns.addAll (aSchema.getAllPatterns ());
     aPatterns.addAll (aSchema.getAllGroups ());
@@ -79,18 +82,22 @@ public final class SchematronModel
     {
       if (aPattern.isAbstract ())
         continue;
+
       if (StringHelper.isNotEmpty (aPattern.getDocuments ()))
         ret.add ("Pattern '" +
                  StringHelper.getNotEmpty (aPattern.getID (), "?") +
                  "' validates other documents (@documents); the profiler evaluates it on the instance itself");
+
       for (final PSRule aRule : aPattern.getAllRules ())
       {
         if (aRule.isAbstract ())
           continue;
+
         if (StringHelper.isNotEmpty (aRule.getVisitEach ()))
           ret.add ("Rule '" +
                    StringHelper.getNotEmpty (aRule.getID (), aRule.getContext ()) +
                    "' uses @visit-each, which the profiler ignores");
+
         for (final PSLet aLet : aRule.getAllLets ())
           if (StringHelper.isEmpty (aLet.getValue ()))
             ret.add ("Rule '" +
@@ -155,14 +162,13 @@ public final class SchematronModel
    *         If the query binding is not supported
    */
   @NonNull
-  public static SchematronModel create (@NonNull final File aSchematronFile) throws SchematronReadException,
-                                                                              SchematronPreprocessException
+  public static SchematronModel create (@NonNull final File aSchematronFile) throws SchematronReadException, SchematronPreprocessException
   {
     ValueEnforcer.notNull (aSchematronFile, "SchematronFile");
 
     // Lets may carry their value as element content (a node tree instead of an expression)
     final PSSchema aSchema = new PSReader (new FileSystemResource (aSchematronFile)).setPreserveLetBodyElements (true)
-                                                                                     .readSchema ();
+                                                                                    .readSchema ();
     final EQueryBinding eQueryBinding = EQueryBinding.getFromQueryBindingOrNull (aSchema.getQueryBinding ());
     if (eQueryBinding == null)
       throw new IllegalArgumentException ("The query binding '" +
