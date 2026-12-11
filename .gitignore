@@ -13,3 +13,6 @@ target/
 dependency-reduced-pom.xml
 # Default output folder of the command line client
 schotspot-results/
+
+# Output of the example scripts
+examples/results/

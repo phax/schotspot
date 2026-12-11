@@ -127,6 +127,20 @@
 
   <build>
     <plugins>
+      <!-- The example Schematron and invoices are unchanged copies of third-party files -->
+      <plugin>
+        <groupId>com.mycila</groupId>
+        <artifactId>license-maven-plugin</artifactId>
+        <configuration>
+          <licenseSets>
+            <licenseSet>
+              <excludes combine.children="append">
+                <exclude>examples/peppol-bis-billing-2026.11/**</exclude>
+              </excludes>
+            </licenseSet>
+          </licenseSets>
+        </configuration>
+      </plugin>
       <!-- All modules require Java 21 (phoxtrot) -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

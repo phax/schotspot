@@ -36,6 +36,9 @@ java -jar schotspot-cli-full.jar report result.json
 ```
 
 `run` writes `<schematron>-<timestamp>.json` and `.md` into `schotspot-results/` (`-o DIR`, `--name NAME`).
+
+[`examples/`](examples/README.md) contains the Peppol BIS Billing 2026.11 Schematron with four example invoices and the
+script `examples/run-peppol-example.sh`, which analyses them with the locally built client.
 Directories given as documents are searched recursively for `*.xml`.
 
 ## What is measured
@@ -211,5 +214,6 @@ v0.1.0 - work in progress
 * The result model, JSON format, statistics, warnings, comparison and Markdown reports are the module
   `schotspot-result`, without any Schematron or XSLT engine
 * Added the version constants `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `--version` prints them
+* Added the example `examples/run-peppol-example.sh` (Peppol BIS Billing 2026.11 with four example invoices)
 * Added the Docker image `phelger/schotspot` of the command line client (`schotspot-cli/Dockerfile`, built with
   `docker/build-all.sh`)

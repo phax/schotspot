@@ -84,4 +84,9 @@ README describes the measurement protocol; keep it in line with the code.
   (`-XX:AOTCacheOutput`, `run --quick --no-fork`) must use the same JVM options as the `ENTRYPOINT`. Verified
   2026-12-11 with a local-only variant (COPY instead of ADD, not pushed): build, `--version`, forked run under
   `--memory 2g` as non-root user.
+- `examples/`: `run-peppol-example.sh` (uses the locally built `schotspot-cli/target/schotspot-cli-full.jar` from a
+  copy, `--full` for the full measurement, further options passed through, results in the ignored
+  `examples/results/`). `examples/peppol-bis-billing-2026.11/` holds unchanged third-party copies (Peppol BIS Billing
+  2026.11 Schematron and 4 valid invoices from phive-rules, provenance in `examples/README.md`); never edit them and
+  keep them excluded from the licence check (root POM, `combine.children="append"`).
 - Release notes: "News and noteworthy" in `README.md`.
