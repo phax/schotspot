@@ -8,8 +8,9 @@ Give it a Schematron and one or more XML documents. It tells you
 1. **how fast the validation really is** on each supported engine combination - the ISO Schematron skeleton and
    SchXslt2, each on Saxon HE and on phoxtrot - measured with the practices of serious JVM benchmarking, so that you
    can choose the engine for your use case, and
-2. **where the time goes inside the Schematron**: every rule context, rule variable and assert/report test with its
-   evaluations, deterministic work (phoxtrot steps), time and allocation, for both dispatch styles.
+2. **where the time goes inside the Schematron**: every rule context, variable and assert/report test with its
+   evaluations, deterministic work (phoxtrot steps), time and allocation, for both dispatch styles - and how much the
+   XSLT generated around them costs (document traversal, dispatch bookkeeping, SVRL output).
 
 Every run is written as a structured JSON result (the raw measurements, the derived statistics and the environment) plus
 a Markdown report. Two results can be compared - for example before and after a change of the Schematron, or of a
@@ -160,26 +161,39 @@ differing outputs. Benchmarks on a desktop machine are noisy; for decisions use 
 
 ### Hotspots (per-expression profile)
 
-The profiler evaluates the preprocessed Schematron on phoxtrot the way the dispatch style applies it, and measures every
-rule context, rule `let` and assert/report test:
+The profiler runs the real pipeline of each dispatch style: the XSLT that ph-schematron generates for the ISO skeleton
+respectively SchXslt2, compiled and run by phoxtrot exactly as in the benchmark target `iso:phoxtrot` resp.
+`schxslt2:phoxtrot`, with the expression tracing of phoxtrot (0.6.1 or later). phoxtrot reports every match attempt of
+a template pattern, every evaluation of an XPath expression of the stylesheet and every evaluation of a global
+variable, with the steps counted in between. schotspot maps these calls back to the Schematron:
 
-- **ISO skeleton**: every pattern traverses the document on its own; per node the first matching rule of the pattern
-  fires, the later rules of that pattern are not matched.
-- **SchXslt2**: one traversal for all patterns; per node every rule of every pattern is matched in document order, the
-  first matching rule of a pattern fires, later matching rules of the same pattern are suppressed (their contexts are
-  still evaluated). Rules of a `sch:group` always fire.
+- a rule is the template rule that contains its `svrl:fired-rule` (identified at run time by mode and priority; matched
+  to the rule by its `match` pattern and the `test` texts of its SVRL results); its match attempts are the cost of the
+  rule context,
+- a rule `let` is the `xsl:variable` with the value as `select` in that template,
+- an assert is `xsl:when test="T"` (ISO) respectively `xsl:if test="not(T)"` (SchXslt2), a report `xsl:if test="T"`,
+- a `let` of the schema or of a pattern is the global variable of the same name.
 
-Per expression: evaluations, phoxtrot steps (the deterministic measure of the work, equal in every run), time and
-allocated bytes (median of the measured rounds), how often it was true. The report lists the most expensive rules and
-expressions.
+Everything else is the work of the dispatch style itself and is reported as part of the generated XSLT: the traversal
+of the document (ISO traverses it once per pattern, SchXslt2 once), dispatch bookkeeping (SchXslt2: suppressed rules,
+severity map, document URI per fired rule) and the creation of the SVRL output (e.g. the location paths). Equal parts
+are one item, the template patterns over all modes.
 
-The profile is an emulation, so it is checked against a real pipeline of the same style (the Saxon target if it ran,
-otherwise any target of the style, otherwise a single Saxon validation): per document it must report the same failed
-asserts and successful reports. Only then do its numbers describe the real validation; the report says so either way.
-Global and pattern `let`s are evaluated lazily, so their cost counts with the first expression that uses them.
+Per item: evaluations, phoxtrot steps, time and allocated bytes, each **exclusive**: a rule `let` evaluated lazily
+within a test, or a global `let` read for the first time, counts with the `let` and not with the test; functions and
+templates called by a test count with the test. For rule contexts also how often they matched. The report lists the most
+expensive rules, Schematron expressions and parts of the generated XSLT.
 
-Not supported by the profiler (reported per Schematron): phases (all patterns are evaluated), `@documents` of patterns,
-`@visit-each`, rule `let`s with element content.
+Steps are deterministic (equal in every run) but coarse: phoxtrot counts them in loops and function calls, so a cheap
+template match weighs as much as a step of a complex test. Compare the times as well. The times are the median of the
+measured rounds and include a part of the cost of the tracing itself.
+
+Because the profile runs the generated XSLT itself, phases, `@documents`, `@visit-each` and `let`s with element content
+are measured as they really run. A Schematron expression that has no counterpart in the generated XSLT (e.g. a pattern
+that is not in the active phase, a `sch:group` on the ISO skeleton) is listed as not measured; a rule `let` with element
+content has no expression of its own, its cost counts with the expression that first reads it. If the generated XSLT
+tests something else than the preprocessed Schematron (EN 16931 CII 1.3.17 defines an abstract pattern parameter twice,
+and the pipelines use the other value), the run notes say so and the cost is that of the generated XSLT.
 
 ## Comparing runs
 
@@ -265,8 +279,8 @@ them.
 
 Modules:
 
-- `schotspot-result` - the results without any engine: model, statistics (`stats`), JSON (`json`), warnings and
-  fidelity check (`analysis`), comparison (`compare`), Markdown (`markdown`)
+- `schotspot-result` - the results without any engine: model, statistics (`stats`), JSON (`json`), warnings
+  (`analysis`), comparison (`compare`), Markdown (`markdown`)
 - `schotspot-core` - the measurement: benchmark harness (`bench`), profiler (`profile`), run orchestration (`run`); it
   produces the results of `schotspot-result`
 - `schotspot-cli` - the command line client (picocli), with the shaded `schotspot-cli-full.jar` and the `Dockerfile`
@@ -280,7 +294,7 @@ for now:
 - JMH benchmarks are generated at build time by an annotation processor and get their parameters as strings. Here the
   workload (the Schematron and the documents) is only known at run time and the set of targets is chosen per run.
 - What this tool needs besides the timing loop is not part of JMH: steady state detection of the warm-up, per document
-  times, the output check of every target, cold setup and first-pass numbers, the profile and its fidelity check.
+  times, the output check of every target, cold setup and first-pass numbers, the traced profile.
 - The workload is coarse (milliseconds to seconds per pass, not nanoseconds), so the JMH machinery against JIT effects
   on tiny methods (blackholes, loop unrolling control) has little to protect.
 - JMH is licensed GPLv2 with the Classpath Exception, this project Apache 2.0.
@@ -291,10 +305,15 @@ The harness is behind the interface `IBenchmarkHarness`: a JMH based implementat
 ## News and noteworthy
 
 v0.1.0 - work in progress
+* Requires at least ph-commons 12.9.2
 
 * Initial version: end-to-end benchmark of the ISO skeleton and SchXslt2 on Saxon and phoxtrot in forked JVMs with
-  steady-state warm-up, per-expression profile for both dispatch styles with a fidelity check, JSON results, Markdown
-  reports and the comparison of runs
+  steady-state warm-up, per-expression profile for both dispatch styles, JSON results, Markdown reports and the
+  comparison of runs
+* The profile traces the real XSLT of each dispatch style on phoxtrot (expression tracing of phoxtrot 0.6.1) instead of
+  emulating the dispatch: no fidelity check and no profiler limitations any more, exclusive costs per expression, and
+  the cost of the generated XSLT around the Schematron expressions (traversal, bookkeeping, SVRL output) is reported
+  separately
 * The result model, JSON format, statistics, warnings, comparison and Markdown reports are the module
   `schotspot-result`, without any Schematron or XSLT engine
 * Added the version constants `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `--version` prints them

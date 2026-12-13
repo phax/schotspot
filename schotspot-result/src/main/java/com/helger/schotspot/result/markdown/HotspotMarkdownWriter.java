@@ -37,8 +37,6 @@ import com.helger.schotspot.result.model.BenchmarkResult;
 import com.helger.schotspot.result.model.DocumentInfo;
 import com.helger.schotspot.result.model.EnvironmentInfo;
 import com.helger.schotspot.result.model.ExpressionProfile;
-import com.helger.schotspot.result.model.FidelityResult;
-import com.helger.schotspot.result.model.FidelityResult.DocumentFidelity;
 import com.helger.schotspot.result.model.HotspotRunResult;
 import com.helger.schotspot.result.model.ProfileResult;
 import com.helger.schotspot.result.model.RunSettingsInfo;
@@ -58,6 +56,8 @@ public final class HotspotMarkdownWriter
 {
   /** Number of expressions in the hotspot tables */
   public static final int TOP_EXPRESSIONS = 20;
+  /** Number of parts of the generated XSLT in the pipeline tables */
+  public static final int TOP_PIPELINE = 10;
   /** Number of rules in the rule tables */
   public static final int TOP_RULES = 10;
   /** Maximum length of an expression in a table */
@@ -311,62 +311,64 @@ public final class HotspotMarkdownWriter
     }
   }
 
-  private static void _appendFidelity (@Nullable final FidelityResult aFidelity, @NonNull final StringBuilder aSB)
+  private static void _appendExpressionTable (@NonNull final ICommonsList <ExpressionProfile> aExprs,
+                                              final long nTotalSteps,
+                                              @NonNull final StringBuilder aSB)
   {
-    if (aFidelity == null)
-      return;
-    if (aFidelity.isFaithful ())
+    aSB.append ("| # | Location | Expression | Evaluations | Steps | Share | Time | Allocated |\n");
+    aSB.append ("|---:|---|---|---:|---:|---:|---:|---:|\n");
+    int nIndex = 0;
+    for (final ExpressionProfile aExpr : aExprs)
     {
-      aSB.append ("The profile reproduces the failed asserts and successful reports of ")
-         .append (getCode (aFidelity.referenceTargetID ()))
-         .append (" on every document, so its numbers describe the real validation.\n\n");
-      return;
+      nIndex++;
+      aSB.append ("| ")
+         .append (nIndex)
+         .append (" | ")
+         .append (getTableText (aExpr.ref ().getDisplayLocation ()))
+         .append (" | ")
+         .append (getTableCode (FormatHelper.getAbbreviated (aExpr.ref ().expression (), MAX_EXPRESSION_LENGTH)))
+         .append (" | ")
+         .append (getTableText (FormatHelper.getCount (aExpr.evaluations ())))
+         .append (" | ")
+         .append (getTableText (FormatHelper.getCount (aExpr.steps ())))
+         .append (" | ")
+         .append (getTableText (FormatHelper.getPercent (nTotalSteps == 0 ? 0 : aExpr.steps () / (double) nTotalSteps)))
+         .append (" | ")
+         .append (getTableText (FormatHelper.getDuration (aExpr.nanos ())))
+         .append (" | ")
+         .append (getTableText (FormatHelper.getBytes (aExpr.allocatedBytes ())))
+         .append (" |\n");
     }
-    aSB.append ("**The profile does not reproduce the results of ")
-       .append (aFidelity.referenceTargetID () != null ? getCode (aFidelity.referenceTargetID ()) : "the pipeline")
-       .append ("; its numbers are not reliable.**");
-    if (aFidelity.errorMessage () != null)
-      aSB.append (' ').append (getText (aFidelity.errorMessage ()));
-    aSB.append ("\n\n");
-    for (final DocumentFidelity aDoc : aFidelity.documents ())
-      if (!aDoc.equal ())
-      {
-        aSB.append ("- ").append (getCode (aDoc.document ())).append (": ");
-        if (aDoc.missingInProfile ().isNotEmpty ())
-          aSB.append ("missing in the profile ").append (getText (String.join (", ", aDoc.missingInProfile ()))).append ("; ");
-        if (aDoc.extraInProfile ().isNotEmpty ())
-          aSB.append ("only in the profile ").append (getText (String.join (", ", aDoc.extraInProfile ()))).append ("; ");
-        if (aDoc.note () != null)
-          aSB.append (getText (aDoc.note ()));
-        aSB.append ('\n');
-      }
     aSB.append ('\n');
   }
 
-  private static void _appendProfile (@NonNull final HotspotRunResult aResult,
-                                      @NonNull final ProfileResult aProfile,
-                                      @NonNull final StringBuilder aSB)
+  private static void _appendProfile (@NonNull final ProfileResult aProfile, @NonNull final StringBuilder aSB)
   {
-    aSB.append ("## Hotspots - ").append (getText (aProfile.style ().displayName ())).append (" (profiled on phoxtrot)\n\n");
-    _appendFidelity (aResult.getFidelity (aProfile.style ().id ()), aSB);
+    aSB.append ("## Hotspots - ").append (getText (aProfile.style ().displayName ())).append (" (traced on phoxtrot)\n\n");
+    aSB.append ("The XSLT that ph-schematron generates for this style, run on phoxtrot with expression tracing. ")
+       .append ("Costs are exclusive: a let evaluated within a test counts with the let, a function called by a test with the test. ")
+       .append ("Steps are the deterministic measure of the work; times are the median of the measured rounds and include a part of the tracing cost.\n\n");
     final long nTotalSteps = aProfile.getTotalSteps ();
+    final long nSchematronSteps = aProfile.getSchematronSteps ();
     aSB.append ("Total: ")
-       .append (FormatHelper.getCount (aProfile.getTotalEvaluations ()))
-       .append (" evaluations, ")
        .append (FormatHelper.getCount (nTotalSteps))
-       .append (" phoxtrot steps, ")
-       .append (getText (FormatHelper.getDuration (aProfile.getTotalNanos ())))
-       .append (" evaluation time over all documents. ")
-       .append ("Steps are the deterministic measure of the work; times are the median of the measured rounds.\n\n");
+       .append (" phoxtrot steps, of which ")
+       .append (getText (FormatHelper.getPercent (nTotalSteps == 0 ? 0 : nSchematronSteps / (double) nTotalSteps)))
+       .append (" in the Schematron expressions and ")
+       .append (getText (FormatHelper.getPercent (nTotalSteps == 0 ? 0 : (nTotalSteps - nSchematronSteps) / (double) nTotalSteps)))
+       .append (" in the generated XSLT around them; ")
+       .append (getText (FormatHelper.getDuration (aProfile.getTotalDocumentNanos ())))
+       .append (" transformation time over all documents.\n\n");
 
     final ICommonsOrderedMap <RuleKey, long []> aRules = new CommonsLinkedHashMap <> ();
     for (final ExpressionProfile aExpr : aProfile.expressions ())
-    {
-      final long [] aSum = aRules.computeIfAbsent (new RuleKey (aExpr.ref ().patternID (), aExpr.ref ().ruleID ()),
-                                                   k -> new long [2]);
-      aSum[0] += aExpr.steps ();
-      aSum[1] += aExpr.nanos ();
-    }
+      if (aExpr.ref ().kind ().isInRule ())
+      {
+        final long [] aSum = aRules.computeIfAbsent (new RuleKey (aExpr.ref ().patternID (), aExpr.ref ().ruleID ()),
+                                                     k -> new long [2]);
+        aSum[0] += aExpr.steps ();
+        aSum[1] += aExpr.nanos ();
+      }
     final ICommonsList <RuleKey> aRuleKeys = new CommonsArrayList <> (aRules.keySet ());
     aRuleKeys.sort (Comparator.comparingLong ( (final RuleKey x) -> aRules.get (x)[0]).reversed ());
     aSB.append ("### Most expensive rules\n\n| # | Pattern | Rule | Steps | Share | Time |\n|---:|---|---|---:|---:|---:|\n");
@@ -390,37 +392,17 @@ public final class HotspotMarkdownWriter
     }
     aSB.append ('\n');
 
-    aSB.append ("### Most expensive expressions\n\n");
-    aSB.append ("| # | Location | Expression | Evaluations | Steps | Share | Time | Allocated |\n");
-    aSB.append ("|---:|---|---|---:|---:|---:|---:|---:|\n");
-    int nIndex = 0;
-    for (final ExpressionProfile aExpr : aProfile.getTopBySteps (TOP_EXPRESSIONS))
-    {
-      nIndex++;
-      aSB.append ("| ")
-         .append (nIndex)
-         .append (" | ")
-         .append (getTableText (aExpr.ref ().getDisplayLocation ()))
-         .append (" | ")
-         .append (getTableCode (FormatHelper.getAbbreviated (aExpr.ref ().expression (), MAX_EXPRESSION_LENGTH)))
-         .append (" | ")
-         .append (getTableText (FormatHelper.getCount (aExpr.evaluations ())))
-         .append (" | ")
-         .append (getTableText (FormatHelper.getCount (aExpr.steps ())))
-         .append (" | ")
-         .append (getTableText (FormatHelper.getPercent (nTotalSteps == 0 ? 0 : aExpr.steps () / (double) nTotalSteps)))
-         .append (" | ")
-         .append (getTableText (FormatHelper.getDuration (aExpr.nanos ())))
-         .append (" | ")
-         .append (getTableText (FormatHelper.getBytes (aExpr.allocatedBytes ())))
-         .append (" |\n");
-    }
-    aSB.append ('\n');
+    aSB.append ("### Most expensive Schematron expressions\n\n");
+    _appendExpressionTable (aProfile.getTopBySteps (x -> x.ref ().kind ().isSchematron (), TOP_EXPRESSIONS), nTotalSteps, aSB);
+
+    aSB.append ("### Most expensive parts of the generated XSLT\n\n");
+    aSB.append ("The work of the dispatch style itself: traversal of the document, dispatch bookkeeping and creation of the SVRL output.\n\n");
+    _appendExpressionTable (aProfile.getTopBySteps (x -> !x.ref ().kind ().isSchematron (), TOP_PIPELINE), nTotalSteps, aSB);
 
     final ICommonsList <ExpressionProfile> aErrors = aProfile.expressions ().getAll (x -> x.errorMessage () != null);
     if (aErrors.isNotEmpty ())
     {
-      aSB.append ("Expressions with errors:\n\n");
+      aSB.append ("Not measured:\n\n");
       for (final ExpressionProfile aExpr : aErrors)
         aSB.append ("- ")
            .append (getText (aExpr.ref ().getDisplayLocation ()))
@@ -446,14 +428,7 @@ public final class HotspotMarkdownWriter
     if (aResult.benchmark () != null)
       _appendBenchmark (aResult, aResult.benchmark (), aSB);
     for (final ProfileResult aProfile : aResult.profiles ())
-      _appendProfile (aResult, aProfile, aSB);
-    if (aResult.profilerLimitations ().isNotEmpty ())
-    {
-      aSB.append ("## Profiler limitations for this Schematron\n\n");
-      for (final String s : aResult.profilerLimitations ())
-        aSB.append ("- ").append (getText (s)).append ('\n');
-      aSB.append ('\n');
-    }
+      _appendProfile (aProfile, aSB);
     _appendEnvironment (aResult, aSB);
     return aSB.toString ();
   }

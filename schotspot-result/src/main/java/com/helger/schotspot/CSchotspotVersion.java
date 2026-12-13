@@ -16,13 +16,8 @@
  */
 package com.helger.schotspot;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.helger.annotation.concurrent.Immutable;
-import com.helger.base.rt.NonBlockingProperties;
-import com.helger.base.rt.PropertiesHelper;
-import com.helger.io.resource.ClassPathResource;
+import com.helger.base.version.BuildVersionInfo;
 
 /**
  * Contains the version constants of schotspot, read from <code>schotspot-version.properties</code>,
@@ -38,31 +33,12 @@ public final class CSchotspotVersion
   /** Build timestamp - from properties file */
   public static final String BUILD_TIMESTAMP;
 
-  private static final Logger LOGGER = LoggerFactory.getLogger (CSchotspotVersion.class);
-
   static
   {
-    String sProjectVersion = null;
-    String sProjectTimestamp = null;
-    final NonBlockingProperties p = PropertiesHelper.loadProperties (ClassPathResource.getInputStream ("schotspot-version.properties",
-                                                                                                       CSchotspotVersion.class.getClassLoader ()));
-    if (p != null)
-    {
-      sProjectVersion = p.get ("version");
-      sProjectTimestamp = p.get ("timestamp");
-    }
-    if (sProjectVersion == null)
-    {
-      sProjectVersion = "undefined";
-      LOGGER.warn ("Failed to load schotspot version number");
-    }
-    BUILD_VERSION = sProjectVersion;
-    if (sProjectTimestamp == null)
-    {
-      sProjectTimestamp = "undefined";
-      LOGGER.warn ("Failed to load schotspot build timestamp");
-    }
-    BUILD_TIMESTAMP = sProjectTimestamp;
+    final BuildVersionInfo aInfo = BuildVersionInfo.readFromClassPath (CSchotspotVersion.class,
+                                                                       "schotspot-version.properties");
+    BUILD_VERSION = aInfo.getVersion ();
+    BUILD_TIMESTAMP = aInfo.getTimestamp ();
   }
 
   private CSchotspotVersion ()

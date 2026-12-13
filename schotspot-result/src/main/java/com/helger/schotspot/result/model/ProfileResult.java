@@ -17,6 +17,7 @@
 package com.helger.schotspot.result.model;
 
 import java.util.Comparator;
+import java.util.function.Predicate;
 
 import org.jspecify.annotations.NonNull;
 
@@ -26,25 +27,24 @@ import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 
 /**
- * The per-expression profile of a Schematron for one dispatch style.
+ * The profile of a Schematron for one dispatch style: the XSLT that ph-schematron generates for the
+ * style, run on phoxtrot with expression tracing, its costs mapped back to the Schematron.
  *
  * @param style
- *        The dispatch style that was emulated. Never <code>null</code>.
+ *        The dispatch style. Never <code>null</code>.
  * @param measuredRounds
  *        The number of measured rounds.
- * @param attributesVisited
- *        <code>true</code> if attribute nodes were matched against the rule contexts.
  * @param allocationMeasured
  *        <code>true</code> if the allocated bytes were measured.
  * @param expressions
- *        The profile of every profiled expression in document order. Never <code>null</code>.
+ *        The profile of every item: the Schematron expressions in document order, then the parts
+ *        of the generated XSLT in the order of their first evaluation. Never <code>null</code>.
  * @param documents
  *        The profile of every document. Never <code>null</code>.
  * @author Philip Helger
  */
 public record ProfileResult (@NonNull ResultStyle style,
                              int measuredRounds,
-                             boolean attributesVisited,
                              boolean allocationMeasured,
                              @NonNull ICommonsList <ExpressionProfile> expressions,
                              @NonNull ICommonsList <DocumentProfile> documents)
@@ -59,7 +59,7 @@ public record ProfileResult (@NonNull ResultStyle style,
   }
 
   /**
-   * @return The sum of the steps of all expressions.
+   * @return The sum of the steps of all items.
    */
   public long getTotalSteps ()
   {
@@ -70,7 +70,19 @@ public record ProfileResult (@NonNull ResultStyle style,
   }
 
   /**
-   * @return The sum of the times of all expressions.
+   * @return The sum of the steps of the Schematron expressions, without the generated XSLT.
+   */
+  public long getSchematronSteps ()
+  {
+    long ret = 0;
+    for (final ExpressionProfile aProfile : expressions)
+      if (aProfile.ref ().kind ().isSchematron ())
+        ret += aProfile.steps ();
+    return ret;
+  }
+
+  /**
+   * @return The sum of the times of all items.
    */
   public long getTotalNanos ()
   {
@@ -81,7 +93,18 @@ public record ProfileResult (@NonNull ResultStyle style,
   }
 
   /**
-   * @return The sum of the evaluations of all expressions.
+   * @return The sum of the transformation times of all documents (last measured round).
+   */
+  public long getTotalDocumentNanos ()
+  {
+    long ret = 0;
+    for (final DocumentProfile aDoc : documents)
+      ret += aDoc.nanos ();
+    return ret;
+  }
+
+  /**
+   * @return The sum of the evaluations of all items.
    */
   public long getTotalEvaluations ()
   {
@@ -92,7 +115,7 @@ public record ProfileResult (@NonNull ResultStyle style,
   }
 
   /**
-   * @return <code>true</code> if every expression was deterministic over the measured rounds.
+   * @return <code>true</code> if every item was deterministic over the measured rounds.
    */
   public boolean isDeterministic ()
   {
@@ -100,17 +123,21 @@ public record ProfileResult (@NonNull ResultStyle style,
   }
 
   /**
+   * @param aFilter
+   *        The items to consider. May not be <code>null</code>.
    * @param nMax
    *        The maximum number of entries, &gt; 0.
-   * @return The most expensive expressions by phoxtrot steps (ties by time), most expensive first.
-   *         Never <code>null</code>.
+   * @return The most expensive items by phoxtrot steps (ties by time), most expensive first. Never
+   *         <code>null</code>.
    */
   @NonNull
   @ReturnsMutableCopy
-  public ICommonsList <ExpressionProfile> getTopBySteps (final int nMax)
+  public ICommonsList <ExpressionProfile> getTopBySteps (@NonNull final Predicate <? super ExpressionProfile> aFilter,
+                                                        final int nMax)
   {
+    ValueEnforcer.notNull (aFilter, "Filter");
     ValueEnforcer.isGT0 (nMax, "Max");
-    final ICommonsList <ExpressionProfile> ret = expressions.getClone ();
+    final ICommonsList <ExpressionProfile> ret = expressions.getAll (aFilter);
     ret.sort (Comparator.comparingLong (ExpressionProfile::steps)
                         .thenComparingLong (ExpressionProfile::nanos)
                         .reversed ());

@@ -24,8 +24,9 @@ import jdk.jfr.Name;
 import jdk.jfr.StackTrace;
 
 /**
- * JFR event: the cost of one expression on one document, aggregated over all its evaluations on
- * that document in a measured profiling round. Committed by the {@link ExpressionProfiler} only
+ * JFR event: the cost of one profiled item (a Schematron expression or a part of the generated
+ * XSLT) on one document, aggregated over all its evaluations on that document in a measured
+ * profiling round. Committed by the {@link ExpressionProfiler} only
  * when JFR records it, so it costs nothing otherwise. Open a recording in JDK Mission Control and
  * correlate it with the hot methods of the same time range.
  * <p>
@@ -36,7 +37,7 @@ import jdk.jfr.StackTrace;
 @Name ("com.helger.schotspot.ExpressionEvaluation")
 @Label ("Schematron expression evaluation")
 @Category ({ "schotspot", "Profiling" })
-@Description ("Cost of one Schematron expression on one document")
+@Description ("Cost of one Schematron expression or part of the generated XSLT on one document")
 @StackTrace (false)
 public final class ExpressionEvaluationEvent extends Event
 {
@@ -60,6 +61,9 @@ public final class ExpressionEvaluationEvent extends Event
 
   @Label ("Expression")
   String m_sExpression;
+
+  @Label ("Location in the generated XSLT")
+  String m_sXsltLocation;
 
   @Label ("Evaluations")
   long m_nEvaluations;

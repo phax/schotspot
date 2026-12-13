@@ -24,24 +24,43 @@ import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
 
 /**
- * The places in a Schematron where the profiler measures an XPath expression.
+ * The places where the profiler measures cost: the expressions of the Schematron, and the parts of
+ * the XSLT generated from it that belong to no Schematron expression (the work of the dispatch
+ * style itself).
  *
  * @author Philip Helger
  */
 public enum EExpressionKind implements IHasID <String>
 {
-  /** <code>sch:rule/@context</code> - evaluated as an XSLT pattern by the XSLT based engines */
-  RULE_CONTEXT ("rule-context"),
-  /** <code>sch:rule/sch:let/@value</code> */
-  LET_VALUE ("let-value"),
+  /** <code>sch:rule/@context</code> - matched as the pattern of an XSLT template rule */
+  RULE_CONTEXT ("rule-context", true),
+  /** <code>sch:rule/sch:let/@value</code> - a local variable, evaluated where it is first read */
+  LET_VALUE ("let-value", true),
+  /**
+   * <code>sch:schema/sch:let/@value</code> or <code>sch:pattern/sch:let/@value</code> - a global
+   * variable, evaluated once per document where it is first read
+   */
+  GLOBAL_LET_VALUE ("global-let-value", true),
   /** <code>sch:assert/@test</code> or <code>sch:report/@test</code> */
-  TEST ("test");
+  TEST ("test", true),
+  /**
+   * The match pattern of a template of the generated XSLT that is no rule context: the traversal of
+   * the document and the creation of locations. Equal patterns of all modes are one item.
+   */
+  PIPELINE_MATCH ("pipeline-match", false),
+  /**
+   * An expression of the generated XSLT outside the Schematron expressions: dispatch bookkeeping and
+   * the creation of the SVRL output
+   */
+  PIPELINE_EXPRESSION ("pipeline-expression", false);
 
   private final String m_sID;
+  private final boolean m_bSchematron;
 
-  EExpressionKind (@NonNull @Nonempty final String sID)
+  EExpressionKind (@NonNull @Nonempty final String sID, final boolean bSchematron)
   {
     m_sID = sID;
+    m_bSchematron = bSchematron;
   }
 
   @NonNull
@@ -49,6 +68,23 @@ public enum EExpressionKind implements IHasID <String>
   public String getID ()
   {
     return m_sID;
+  }
+
+  /**
+   * @return <code>true</code> for an expression written in the Schematron, <code>false</code> for a
+   *         part of the generated XSLT.
+   */
+  public boolean isSchematron ()
+  {
+    return m_bSchematron;
+  }
+
+  /**
+   * @return <code>true</code> for the kinds that belong to a rule.
+   */
+  public boolean isInRule ()
+  {
+    return this == RULE_CONTEXT || this == LET_VALUE || this == TEST;
   }
 
   @Nullable

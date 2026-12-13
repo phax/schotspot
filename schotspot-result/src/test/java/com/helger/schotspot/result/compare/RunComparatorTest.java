@@ -92,8 +92,6 @@ public final class RunComparatorTest
                                  aResult.settings (),
                                  new BenchmarkResult (aTargets),
                                  aResult.profiles (),
-                                 aResult.fidelity (),
-                                 aResult.profilerLimitations (),
                                  aResult.notes ());
   }
 

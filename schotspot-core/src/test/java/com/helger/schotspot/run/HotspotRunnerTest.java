@@ -19,6 +19,7 @@ package com.helger.schotspot.run;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -32,14 +33,13 @@ import com.helger.schotspot.result.json.HotspotResultJson;
 import com.helger.schotspot.result.model.BenchmarkResult;
 import com.helger.schotspot.result.model.EExpressionKind;
 import com.helger.schotspot.result.model.ExpressionProfile;
-import com.helger.schotspot.result.model.FidelityResult;
 import com.helger.schotspot.result.model.HotspotRunResult;
 import com.helger.schotspot.result.model.ProfileResult;
 import com.helger.schotspot.result.model.TargetBenchmarkResult;
 
 /**
  * Runs all targets and both profiles on the simple Schematron, in this JVM with tiny iterations:
- * checks the mechanics, the agreement of all pipelines and the fidelity of both profiles.
+ * checks the mechanics, the agreement of all pipelines and the mapping of both profiles.
  *
  * @author Philip Helger
  */
@@ -74,11 +74,27 @@ public final class HotspotRunnerTest
                   aBenchmark.getAllOutputDifferences (aResult.getAllDocumentNames ()).size ());
 
     assertEquals (2, aResult.profiles ().size ());
+    assertTrue (aResult.notes ().toString (), aResult.notes ().isEmpty ());
     for (final EDispatchStyle eStyle : EDispatchStyle.values ())
     {
-      final FidelityResult aFidelity = aResult.getFidelity (eStyle.getID ());
-      assertNotNull (aFidelity);
-      assertTrue (eStyle + ": " + aFidelity, aFidelity.isFaithful ());
+      final ProfileResult aProfile = aResult.getProfile (eStyle.getID ());
+      assertNotNull (aProfile);
+      // The real pipeline: the third document stops with a runtime error
+      assertNull (aProfile.documents ().get (0).errorMessage ());
+      assertNull (aProfile.documents ().get (1).errorMessage ());
+      assertNotNull (aProfile.documents ().get (2).errorMessage ());
+      // Every Schematron expression is found in the generated XSLT
+      for (final ExpressionProfile aExpr : aProfile.expressions ())
+        if (aExpr.ref ().kind ().isSchematron ())
+          assertNull (eStyle + ": " + aExpr.ref ().getKey (), aExpr.errorMessage ());
+      // The rule context of the first rule matches once per document (on two documents)
+      final ExpressionProfile aOrders = aProfile.expressions ().findFirst (x -> x.ref ().getKey ().equals ("order/#1/rule-context"));
+      assertTrue (eStyle + ": " + aOrders, aOrders.matchCount () >= 2);
+      // The let and the global let are evaluated, the tests are
+      for (final String sKey : new String [] { "order/#2/let-value#1", "schema/global-let-value#1", "order/#2/test#1", "line/#1/test#2" })
+        assertTrue (eStyle + ": " + sKey, aProfile.expressions ().findFirst (x -> x.ref ().getKey ().equals (sKey)).evaluations () > 0);
+      // The work of the generated XSLT is measured separately
+      assertTrue (aProfile.getSchematronSteps () < aProfile.getTotalSteps ());
     }
 
     // SchXslt2 matches the second rule of pattern "line" on every line (suppressed), ISO does not

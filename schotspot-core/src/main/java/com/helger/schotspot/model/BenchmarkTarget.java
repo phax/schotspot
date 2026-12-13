@@ -16,6 +16,9 @@
  */
 package com.helger.schotspot.model;
 
+import java.io.File;
+import java.util.Locale;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -25,6 +28,11 @@ import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.string.StringHelper;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
+import com.helger.diagnostics.error.IError;
+import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
+import com.helger.schematron.enginefactory.SchematronEngineFactory;
+import com.helger.schematron.enginefactory.SchematronEngineResource;
+import com.helger.schematron.enginefactory.SchematronEngineSettings;
 import com.helger.schotspot.result.model.ResultTarget;
 
 /**
@@ -76,6 +84,38 @@ public record BenchmarkTarget (@NonNull EDispatchStyle style, @NonNull EXsltProc
   public ResultTarget getAsResultTarget ()
   {
     return new ResultTarget (style.getAsResultStyle (), processor.getAsResultProcessor ());
+  }
+
+  /**
+   * Prepare the Schematron for this target with ph-schematron: convert it to XSLT with the engine
+   * of the style and compile it with the processor.
+   *
+   * @param aSchematronFile
+   *        The Schematron. May not be <code>null</code>.
+   * @return The resource and the errors of the preparation. Never <code>null</code>.
+   */
+  @NonNull
+  public SchematronEngineResource createEngineResource (@NonNull final File aSchematronFile)
+  {
+    ValueEnforcer.notNull (aSchematronFile, "SchematronFile");
+    final ISchematronXsltProcessor aProcessor = SchematronEngineFactory.getXsltProcessor (style.getEngine (),
+                                                                                          processor.getID ());
+    return SchematronEngineFactory.createResource (aSchematronFile,
+                                                   new SchematronEngineSettings ().setEngine (style.getEngine ())
+                                                                                  .setXsltProcessor (aProcessor));
+  }
+
+  /**
+   * @param aEngineRes
+   *        The result of {@link #createEngineResource(File)}. May not be <code>null</code>.
+   * @return The text of the first error of the preparation, or a generic text. Never
+   *         <code>null</code>.
+   */
+  @NonNull
+  public static String getErrorText (@NonNull final SchematronEngineResource aEngineRes)
+  {
+    final IError aFirst = aEngineRes.errors ().findFirst (IError::isError);
+    return aFirst != null ? aFirst.getAsString (Locale.ROOT) : "The Schematron could not be prepared";
   }
 
   /**

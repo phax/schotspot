@@ -21,18 +21,10 @@ import java.io.File;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.annotation.concurrent.Immutable;
-import com.helger.annotation.style.ReturnsMutableCopy;
 import com.helger.base.enforce.ValueEnforcer;
-import com.helger.base.string.StringHelper;
-import com.helger.collection.commons.CommonsArrayList;
-import com.helger.collection.commons.ICommonsList;
 import com.helger.io.resource.FileSystemResource;
-import com.helger.schematron.CSchematron;
 import com.helger.schematron.exchange.PSReader;
 import com.helger.schematron.exchange.SchematronReadException;
-import com.helger.schematron.model.AbstractPSPatternLike;
-import com.helger.schematron.model.PSLet;
-import com.helger.schematron.model.PSRule;
 import com.helger.schematron.model.PSSchema;
 import com.helger.schematron.preprocess.PSPreprocessor;
 import com.helger.schematron.preprocess.SchematronPreprocessException;
@@ -41,8 +33,8 @@ import com.helger.schotspot.model.EQueryBinding;
 
 /**
  * A Schematron read and preprocessed for the profiler: includes resolved, abstract patterns and
- * rules instantiated, IDs kept as written. It also lists the constructs the profiler does not
- * evaluate like the real pipelines, so that a deviating profile can be explained.
+ * rules instantiated, IDs kept as written. The profiler maps the costs of the generated XSLT back to
+ * its patterns, rules, lets and asserts.
  *
  * @author Philip Helger
  */
@@ -52,62 +44,14 @@ public final class SchematronModel
   private final File m_aSchematronFile;
   private final PSSchema m_aPreprocessedSchema;
   private final EQueryBinding m_eQueryBinding;
-  private final ICommonsList <String> m_aProfilerLimitations;
 
   private SchematronModel (@NonNull final File aSchematronFile,
                            @NonNull final PSSchema aPreprocessedSchema,
-                           @NonNull final EQueryBinding eQueryBinding,
-                           @NonNull final ICommonsList <String> aProfilerLimitations)
+                           @NonNull final EQueryBinding eQueryBinding)
   {
     m_aSchematronFile = aSchematronFile;
     m_aPreprocessedSchema = aPreprocessedSchema;
     m_eQueryBinding = eQueryBinding;
-    m_aProfilerLimitations = aProfilerLimitations;
-  }
-
-  @NonNull
-  private static ICommonsList <String> _getProfilerLimitations (@NonNull final PSSchema aSchema)
-  {
-    final ICommonsList <String> ret = new CommonsArrayList <> ();
-    if (StringHelper.isNotEmpty (aSchema.getDefaultPhase ()) &&
-        !CSchematron.PHASE_ALL.equals (aSchema.getDefaultPhase ()))
-      ret.add ("The default phase '" +
-               aSchema.getDefaultPhase () +
-               "' is ignored by the profiler: it evaluates all patterns, the pipelines only the active ones");
-
-    final ICommonsList <AbstractPSPatternLike> aPatterns = new CommonsArrayList <> ();
-    aPatterns.addAll (aSchema.getAllPatterns ());
-    aPatterns.addAll (aSchema.getAllGroups ());
-    for (final AbstractPSPatternLike aPattern : aPatterns)
-    {
-      if (aPattern.isAbstract ())
-        continue;
-
-      if (StringHelper.isNotEmpty (aPattern.getDocuments ()))
-        ret.add ("Pattern '" +
-                 StringHelper.getNotEmpty (aPattern.getID (), "?") +
-                 "' validates other documents (@documents); the profiler evaluates it on the instance itself");
-
-      for (final PSRule aRule : aPattern.getAllRules ())
-      {
-        if (aRule.isAbstract ())
-          continue;
-
-        if (StringHelper.isNotEmpty (aRule.getVisitEach ()))
-          ret.add ("Rule '" +
-                   StringHelper.getNotEmpty (aRule.getID (), aRule.getContext ()) +
-                   "' uses @visit-each, which the profiler ignores");
-
-        for (final PSLet aLet : aRule.getAllLets ())
-          if (StringHelper.isEmpty (aLet.getValue ()))
-            ret.add ("Rule '" +
-                     StringHelper.getNotEmpty (aRule.getID (), aRule.getContext ()) +
-                     "' has the let '" +
-                     aLet.getName () +
-                     "' with element content, which the profiler does not support; the rule is not profiled");
-      }
-    }
-    return ret;
   }
 
   /**
@@ -135,17 +79,6 @@ public final class SchematronModel
   public EQueryBinding getQueryBinding ()
   {
     return m_eQueryBinding;
-  }
-
-  /**
-   * @return The constructs of this Schematron that the profiler does not evaluate like the real
-   *         pipelines. Never <code>null</code> but maybe empty.
-   */
-  @NonNull
-  @ReturnsMutableCopy
-  public ICommonsList <String> getAllProfilerLimitations ()
-  {
-    return m_aProfilerLimitations.getClone ();
   }
 
   /**
@@ -180,6 +113,6 @@ public final class SchematronModel
     final PSPreprocessor aPreprocessor = PSPreprocessor.createPreprocessorWithoutInformationLoss (PureXsltQueryBindingTransform.getInstance ());
     aPreprocessor.setMakeIDsUnique (false);
     final PSSchema aPreprocessed = aPreprocessor.getForcedPreprocessedSchema (aSchema);
-    return new SchematronModel (aSchematronFile, aPreprocessed, eQueryBinding, _getProfilerLimitations (aPreprocessed));
+    return new SchematronModel (aSchematronFile, aPreprocessed, eQueryBinding);
   }
 }

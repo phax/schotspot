@@ -26,7 +26,7 @@ import com.helger.collection.commons.ICommonsList;
 
 /**
  * The complete result of one run: what was measured, where, with which settings, the end-to-end
- * benchmark, the per-expression profiles and the fidelity checks. It is written as JSON (see
+ * benchmark and the per-expression profiles. It is written as JSON (see
  * {@link com.helger.schotspot.result.json.HotspotResultJson}) and can be read back to compare runs.
  * Only data is stored that cannot be derived; warnings, statistics and verdicts are computed from it
  * (see {@link com.helger.schotspot.result.analysis.ResultAnalyzer}).
@@ -53,11 +53,6 @@ import com.helger.collection.commons.ICommonsList;
  *        The end-to-end benchmark. <code>null</code> if it was disabled.
  * @param profiles
  *        The per-expression profile per dispatch style. Never <code>null</code>.
- * @param fidelity
- *        The fidelity check per profiled dispatch style. Never <code>null</code>.
- * @param profilerLimitations
- *        Constructs of the Schematron the profiler does not evaluate like the pipelines. Never
- *        <code>null</code>.
  * @param notes
  *        Messages of the run that cannot be derived from the data, e.g. a profile that failed with
  *        an exception. Never <code>null</code>.
@@ -74,8 +69,6 @@ public record HotspotRunResult (int formatVersion,
                                 @NonNull RunSettingsInfo settings,
                                 @Nullable BenchmarkResult benchmark,
                                 @NonNull ICommonsList <ProfileResult> profiles,
-                                @NonNull ICommonsList <FidelityResult> fidelity,
-                                @NonNull ICommonsList <String> profilerLimitations,
                                 @NonNull ICommonsList <String> notes)
 {
   /** The current version of the JSON format */
@@ -92,13 +85,9 @@ public record HotspotRunResult (int formatVersion,
     ValueEnforcer.notNull (environment, "Environment");
     ValueEnforcer.notNull (settings, "Settings");
     ValueEnforcer.notNull (profiles, "Profiles");
-    ValueEnforcer.notNull (fidelity, "Fidelity");
-    ValueEnforcer.notNull (profilerLimitations, "ProfilerLimitations");
     ValueEnforcer.notNull (notes, "Notes");
     documents = new CommonsArrayList <> (documents);
     profiles = new CommonsArrayList <> (profiles);
-    fidelity = new CommonsArrayList <> (fidelity);
-    profilerLimitations = new CommonsArrayList <> (profilerLimitations);
     notes = new CommonsArrayList <> (notes);
   }
 
@@ -121,16 +110,5 @@ public record HotspotRunResult (int formatVersion,
   public ProfileResult getProfile (@Nullable final String sStyleID)
   {
     return profiles.findFirst (x -> x.style ().id ().equals (sStyleID));
-  }
-
-  /**
-   * @param sStyleID
-   *        The ID of the style, e.g. <code>iso</code>. May be <code>null</code>.
-   * @return The fidelity check of the style or <code>null</code>.
-   */
-  @Nullable
-  public FidelityResult getFidelity (@Nullable final String sStyleID)
-  {
-    return fidelity.findFirst (x -> x.style ().id ().equals (sStyleID));
   }
 }

@@ -47,8 +47,6 @@ import com.helger.schotspot.result.model.EExpressionKind;
 import com.helger.schotspot.result.model.EnvironmentInfo;
 import com.helger.schotspot.result.model.ExpressionProfile;
 import com.helger.schotspot.result.model.ExpressionRef;
-import com.helger.schotspot.result.model.FidelityResult;
-import com.helger.schotspot.result.model.FidelityResult.DocumentFidelity;
 import com.helger.schotspot.result.model.ForkResult;
 import com.helger.schotspot.result.model.HotspotRunResult;
 import com.helger.schotspot.result.model.IterationResult;
@@ -402,16 +400,17 @@ public final class HotspotResultJson
       final ExpressionRef aRef = aExpr.ref ();
       aExpressions.add (new JsonObject ().add (CSchotspotResult.KEY, aRef.getKey ())
                                          .add (CSchotspotResult.KIND, aRef.kind ().getID ())
-                                         .add (CSchotspotResult.PATTERN, aRef.patternID ())
-                                         .add (CSchotspotResult.RULE, aRef.ruleID ())
-                                         .add (CSchotspotResult.INDEX_IN_RULE, aRef.indexInRule ())
+                                         .addIfNotNull (CSchotspotResult.PATTERN, aRef.patternID ())
+                                         .addIfNotNull (CSchotspotResult.RULE, aRef.ruleID ())
+                                         .add (CSchotspotResult.INDEX, aRef.index ())
                                          .addIfNotNull (CSchotspotResult.ASSERT_ID, aRef.assertID ())
+                                         .addIfNotNull (CSchotspotResult.XSLT_LOCATION, aRef.xsltLocation ())
                                          .add (CSchotspotResult.EXPRESSION, aRef.expression ())
                                          .add (CSchotspotResult.EVALUATIONS, aExpr.evaluations ())
                                          .add (CSchotspotResult.STEPS, aExpr.steps ())
                                          .add (CSchotspotResult.NANOS, aExpr.nanos ())
                                          .add (CSchotspotResult.ALLOCATED_BYTES, aExpr.allocatedBytes ())
-                                         .add (CSchotspotResult.TRUE_COUNT, aExpr.trueCount ())
+                                         .add (CSchotspotResult.MATCH_COUNT, aExpr.matchCount ())
                                          .add (CSchotspotResult.DETERMINISTIC, aExpr.deterministic ())
                                          .addIfNotNull (CSchotspotResult.ERROR, aExpr.errorMessage ()));
     }
@@ -420,13 +419,13 @@ public final class HotspotResultJson
       aDocs.add (new JsonObject ().add (CSchotspotResult.DOCUMENT, aDoc.documentName ())
                                   .add (CSchotspotResult.NANOS, aDoc.nanos ())
                                   .add (CSchotspotResult.STEPS, aDoc.steps ())
-                                  .add (CSchotspotResult.FIRED_RESULTS, new JsonArray ().addAll (aDoc.firedResults ()))
                                   .addIfNotNull (CSchotspotResult.ERROR, aDoc.errorMessage ()));
     return new JsonObject ().add (CSchotspotResult.STYLE, _getStyle (aProfile.style ()))
                             .add (CSchotspotResult.MEASURED_ROUNDS, aProfile.measuredRounds ())
-                            .add (CSchotspotResult.ATTRIBUTES_VISITED, aProfile.attributesVisited ())
                             .add (CSchotspotResult.ALLOCATION_MEASURED, aProfile.allocationMeasured ())
                             .add (CSchotspotResult.TOTAL_STEPS, aProfile.getTotalSteps ())
+                            .add (CSchotspotResult.SCHEMATRON_STEPS, aProfile.getSchematronSteps ())
+                            .add (CSchotspotResult.TOTAL_DOCUMENT_NANOS, aProfile.getTotalDocumentNanos ())
                             .add (CSchotspotResult.TOTAL_NANOS, aProfile.getTotalNanos ())
                             .add (CSchotspotResult.TOTAL_EVALUATIONS, aProfile.getTotalEvaluations ())
                             .add (CSchotspotResult.EXPRESSIONS, aExpressions)
@@ -442,16 +441,17 @@ public final class HotspotResultJson
       final String sKind = _getString (aExpr, CSchotspotResult.KIND);
       final ExpressionRef aRef = new ExpressionRef (_notNull (EExpressionKind.getFromIDOrNull (sKind), "kind '" + sKind + "'"),
                                                     _getString (aExpr, CSchotspotResult.EXPRESSION),
-                                                    _getString (aExpr, CSchotspotResult.PATTERN),
-                                                    _getString (aExpr, CSchotspotResult.RULE),
-                                                    aExpr.getAsInt (CSchotspotResult.INDEX_IN_RULE, 0),
-                                                    aExpr.getAsString (CSchotspotResult.ASSERT_ID));
+                                                    aExpr.getAsString (CSchotspotResult.PATTERN),
+                                                    aExpr.getAsString (CSchotspotResult.RULE),
+                                                    aExpr.getAsInt (CSchotspotResult.INDEX, 0),
+                                                    aExpr.getAsString (CSchotspotResult.ASSERT_ID),
+                                                    aExpr.getAsString (CSchotspotResult.XSLT_LOCATION));
       aExpressions.add (new ExpressionProfile (aRef,
                                                aExpr.getAsLong (CSchotspotResult.EVALUATIONS, 0),
                                                aExpr.getAsLong (CSchotspotResult.STEPS, 0),
                                                aExpr.getAsLong (CSchotspotResult.NANOS, 0),
                                                aExpr.getAsLong (CSchotspotResult.ALLOCATED_BYTES, -1),
-                                               aExpr.getAsLong (CSchotspotResult.TRUE_COUNT, 0),
+                                               aExpr.getAsLong (CSchotspotResult.MATCH_COUNT, 0),
                                                aExpr.getAsBoolean (CSchotspotResult.DETERMINISTIC, true),
                                                aExpr.getAsString (CSchotspotResult.ERROR)));
     }
@@ -460,47 +460,12 @@ public final class HotspotResultJson
       aDocs.add (new DocumentProfile (_getString (aDoc, CSchotspotResult.DOCUMENT),
                                       aDoc.getAsLong (CSchotspotResult.NANOS, 0),
                                       aDoc.getAsLong (CSchotspotResult.STEPS, 0),
-                                      readStringArray (aDoc.getAsArray (CSchotspotResult.FIRED_RESULTS)),
                                       aDoc.getAsString (CSchotspotResult.ERROR)));
     return new ProfileResult (_readStyle (_getObject (aObj, CSchotspotResult.STYLE)),
                               aObj.getAsInt (CSchotspotResult.MEASURED_ROUNDS, 1),
-                              aObj.getAsBoolean (CSchotspotResult.ATTRIBUTES_VISITED, false),
                               aObj.getAsBoolean (CSchotspotResult.ALLOCATION_MEASURED, false),
                               aExpressions,
                               aDocs);
-  }
-
-  @NonNull
-  private static IJsonObject _getFidelity (@NonNull final FidelityResult aFidelity)
-  {
-    final IJsonArray aDocs = new JsonArray ();
-    for (final DocumentFidelity aDoc : aFidelity.documents ())
-      aDocs.add (new JsonObject ().add (CSchotspotResult.DOCUMENT, aDoc.document ())
-                                  .add (CSchotspotResult.EQUAL, aDoc.equal ())
-                                  .add (CSchotspotResult.MISSING_IN_PROFILE, new JsonArray ().addAll (aDoc.missingInProfile ()))
-                                  .add (CSchotspotResult.EXTRA_IN_PROFILE, new JsonArray ().addAll (aDoc.extraInProfile ()))
-                                  .addIfNotNull (CSchotspotResult.NOTE, aDoc.note ()));
-    return new JsonObject ().add (CSchotspotResult.STYLE, _getStyle (aFidelity.style ()))
-                            .addIfNotNull (CSchotspotResult.REFERENCE_TARGET, aFidelity.referenceTargetID ())
-                            .add (CSchotspotResult.FAITHFUL, aFidelity.isFaithful ())
-                            .addIfNotNull (CSchotspotResult.ERROR, aFidelity.errorMessage ())
-                            .add (CSchotspotResult.DOCUMENTS, aDocs);
-  }
-
-  @NonNull
-  private static FidelityResult _readFidelity (@NonNull final IJsonObject aObj)
-  {
-    final ICommonsList <DocumentFidelity> aDocs = new CommonsArrayList <> ();
-    for (final IJsonObject aDoc : _getObjects (aObj, CSchotspotResult.DOCUMENTS))
-      aDocs.add (new DocumentFidelity (_getString (aDoc, CSchotspotResult.DOCUMENT),
-                                       aDoc.getAsBoolean (CSchotspotResult.EQUAL, false),
-                                       readStringArray (aDoc.getAsArray (CSchotspotResult.MISSING_IN_PROFILE)),
-                                       readStringArray (aDoc.getAsArray (CSchotspotResult.EXTRA_IN_PROFILE)),
-                                       aDoc.getAsString (CSchotspotResult.NOTE)));
-    return new FidelityResult (_readStyle (_getObject (aObj, CSchotspotResult.STYLE)),
-                               aObj.getAsString (CSchotspotResult.REFERENCE_TARGET),
-                               aDocs,
-                               aObj.getAsString (CSchotspotResult.ERROR));
   }
 
   @NonNull
@@ -598,9 +563,6 @@ public final class HotspotResultJson
     final IJsonArray aProfiles = new JsonArray ();
     for (final ProfileResult aProfile : aResult.profiles ())
       aProfiles.add (_getProfile (aProfile));
-    final IJsonArray aFidelity = new JsonArray ();
-    for (final FidelityResult aCheck : aResult.fidelity ())
-      aFidelity.add (_getFidelity (aCheck));
 
     final IJsonObject ret = new JsonObject ();
     ret.add (CSchotspotResult.FORMAT_VERSION_NAME, aResult.formatVersion ())
@@ -616,8 +578,6 @@ public final class HotspotResultJson
     if (aResult.benchmark () != null)
       ret.add (CSchotspotResult.BENCHMARK, _getBenchmark (aResult.benchmark (), aResult.documents ()));
     ret.add (CSchotspotResult.PROFILES, aProfiles)
-       .add (CSchotspotResult.FIDELITY, aFidelity)
-       .add (CSchotspotResult.PROFILER_LIMITATIONS, new JsonArray ().addAll (aResult.profilerLimitations ()))
        .add (CSchotspotResult.NOTES, new JsonArray ().addAll (aResult.notes ()))
        .add (CSchotspotResult.WARNINGS, new JsonArray ().addAll (new ResultAnalyzer ().getAllWarnings (aResult)));
     return ret;
@@ -680,9 +640,6 @@ public final class HotspotResultJson
     final ICommonsList <ProfileResult> aProfiles = new CommonsArrayList <> ();
     for (final IJsonObject aProfile : _getObjects (aObj, CSchotspotResult.PROFILES))
       aProfiles.add (_readProfile (aProfile));
-    final ICommonsList <FidelityResult> aFidelity = new CommonsArrayList <> ();
-    for (final IJsonObject aCheck : _getObjects (aObj, CSchotspotResult.FIDELITY))
-      aFidelity.add (_readFidelity (aCheck));
     return new HotspotRunResult (nFormatVersion,
                                  _getString (aObj, CSchotspotResult.TOOL_VERSION),
                                  _getString (aObj, CSchotspotResult.STARTED_AT),
@@ -694,8 +651,6 @@ public final class HotspotResultJson
                                  _readSettings (_getObject (aObj, CSchotspotResult.SETTINGS)),
                                  aBenchmark == null ? null : _readBenchmark (aBenchmark),
                                  aProfiles,
-                                 aFidelity,
-                                 readStringArray (aObj.getAsArray (CSchotspotResult.PROFILER_LIMITATIONS)),
                                  readStringArray (aObj.getAsArray (CSchotspotResult.NOTES)));
   }
 

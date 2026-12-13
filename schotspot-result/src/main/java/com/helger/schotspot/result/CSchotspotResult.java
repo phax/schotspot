@@ -42,8 +42,6 @@ public final class CSchotspotResult
   public static final String SETTINGS = "settings";
   public static final String BENCHMARK = "benchmark";
   public static final String PROFILES = "profiles";
-  public static final String FIDELITY = "fidelity";
-  public static final String PROFILER_LIMITATIONS = "profilerLimitations";
   public static final String NOTES = "notes";
   /** Derived, written for convenience and ignored by the reader (as all statistics) */
   public static final String WARNINGS = "warnings";
@@ -124,9 +122,10 @@ public final class CSchotspotResult
   public static final String MAX = "max";
 
   public static final String MEASURED_ROUNDS = "measuredRounds";
-  public static final String ATTRIBUTES_VISITED = "attributesVisited";
   public static final String ALLOCATION_MEASURED = "allocationMeasured";
   public static final String TOTAL_STEPS = "totalSteps";
+  public static final String SCHEMATRON_STEPS = "schematronSteps";
+  public static final String TOTAL_DOCUMENT_NANOS = "totalDocumentNanos";
   public static final String TOTAL_NANOS = "totalNanos";
   public static final String TOTAL_EVALUATIONS = "totalEvaluations";
   public static final String EXPRESSIONS = "expressions";
@@ -134,23 +133,16 @@ public final class CSchotspotResult
   public static final String KIND = "kind";
   public static final String PATTERN = "pattern";
   public static final String RULE = "rule";
-  public static final String INDEX_IN_RULE = "indexInRule";
+  public static final String INDEX = "index";
+  public static final String XSLT_LOCATION = "xsltLocation";
   public static final String ASSERT_ID = "assertID";
   public static final String EXPRESSION = "expression";
   public static final String EVALUATIONS = "evaluations";
   public static final String STEPS = "steps";
   public static final String ALLOCATED_BYTES = "allocatedBytes";
-  public static final String TRUE_COUNT = "trueCount";
+  public static final String MATCH_COUNT = "matchCount";
   public static final String DETERMINISTIC = "deterministic";
   public static final String DOCUMENT = "document";
-  public static final String FIRED_RESULTS = "firedResults";
-
-  public static final String REFERENCE_TARGET = "referenceTarget";
-  public static final String FAITHFUL = "faithful";
-  public static final String EQUAL = "equal";
-  public static final String MISSING_IN_PROFILE = "missingInProfile";
-  public static final String EXTRA_IN_PROFILE = "extraInProfile";
-  public static final String NOTE = "note";
 
   public static final String BASELINE_STARTED_AT = "baselineStartedAt";
   public static final String CURRENT_STARTED_AT = "currentStartedAt";

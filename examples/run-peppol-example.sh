@@ -64,6 +64,7 @@ cp "$JAR" "$JAR_COPY"
 java -jar "$JAR_COPY" run $MODE_OPTION \
   -o "$SCRIPT_DIR/results" \
   --name "peppol-$MODE" \
+  --style iso --processor saxon \
   "$@" \
   "$EXAMPLE_DIR/PEPPOL-EN16931-UBL.sch" \
   "$EXAMPLE_DIR/xml"

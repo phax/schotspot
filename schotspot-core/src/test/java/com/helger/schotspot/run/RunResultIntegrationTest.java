@@ -67,6 +67,7 @@ public final class RunResultIntegrationTest
     final String sReport = HotspotMarkdownWriter.getAsMarkdown (aResult);
     assertTrue (sReport.contains ("## End-to-end performance"));
     assertTrue (sReport.contains ("## Hotspots - SchXslt2"));
+    assertTrue (sReport.contains ("### Most expensive parts of the generated XSLT"));
   }
 
   @Test
@@ -81,8 +82,6 @@ public final class RunResultIntegrationTest
                                                                null);
     assertEquals (1, aResult.benchmark ().targets ().size ());
     assertEquals (1, aResult.profiles ().size ());
-    // The fidelity check uses the measured phoxtrot pipeline of the same style
-    assertEquals ("schxslt2:phoxtrot", aResult.fidelity ().getFirstOrNull ().referenceTargetID ());
-    assertTrue (aResult.fidelity ().getFirstOrNull ().isFaithful ());
+    assertEquals (EDispatchStyle.SCHXSLT2.getID (), aResult.profiles ().getFirstOrNull ().style ().id ());
   }
 }

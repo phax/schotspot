@@ -11,13 +11,14 @@ README describes the measurement protocol; keep it in line with the code.
   packages `com.helger.schotspot.*`. Licence Apache 2.0, header "Philip Helger" (`src/etc/license-template.txt`;
   `python3 src/etc/add_license_headers.py` adds it to new Java files; other files need the XML/properties comment
   header, the licence plugin checks them).
-- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT, phoxtrot 0.6.1-SNAPSHOT (sibling
-  SNAPSHOTs, install them locally with `mvn install` in the sibling checkout), ph-commons as used by ph-schematron.
+- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT (sibling
+  SNAPSHOT, install it locally with `mvn install` in the sibling checkout), phoxtrot 0.6.1, ph-commons as used by
+  ph-schematron.
 - Module `schotspot-result` (package `com.helger.schotspot.result`, ph-commons only - never add an engine, Saxon or
-  phoxtrot dependency there): the result model (`model`: `HotspotRunResult`, forks, iterations, profiles, fidelity,
+  phoxtrot dependency there): the result model (`model`: `HotspotRunResult`, forks, iterations, profiles,
   `ResultStyle` / `ResultProcessor` / `ResultTarget` as plain ID + display name), `stats` (`SampleStatistics`), `json`
-  (`HotspotResultJson`, `RunComparisonJson`; all names in `CSchotspotResult`), `analysis` (`ResultAnalyzer`,
-  `FidelityChecker`), `compare`, `markdown`, `util`. `schotspot-core` only produces results: the engine enums map to
+  (`HotspotResultJson`, `RunComparisonJson`; all names in `CSchotspotResult`), `analysis` (`ResultAnalyzer`),
+  `compare`, `markdown`, `util`. `schotspot-core` only produces results: the engine enums map to
   the result model with `getAsResultStyle` / `getAsResultProcessor` / `getAsResultTarget`; `SvrlSummaryCreator`
   (needs the SVRL DOM), `EnvironmentInfoCreator` (needs Saxon) and `HotspotSettings.getAsRunSettingsInfo` stay in
   core. No renderings besides Markdown for now (user decision 2026-12-11).
@@ -34,8 +35,8 @@ README describes the measurement protocol; keep it in line with the code.
 - Origin: the measuring parts of `../schopti` (playground project), copied and reworked, not a dependency.
 - Saxon comes in through `ph-schematron-saxon` (ph-schematron decides its version, it is not in its BOM); the only
   direct use is `net.sf.saxon.Version` in `EnvironmentInfoCreator` (the Saxon jar has no Maven properties).
-- Core packages: `model` (targets = dispatch style x processor), `schematron` (`SchematronModel`: read + preprocess,
-  profiler limitations), `svrl` (canonical SVRL, `SvrlSummaryCreator`), `bench` (harness, fork protocol),
+- Core packages: `model` (targets = dispatch style x processor), `schematron` (`SchematronModel`: read + preprocess),
+  `svrl` (canonical SVRL, `SvrlSummaryCreator`), `bench` (harness, fork protocol),
   `profile` (`ExpressionProfiler`), `run` (`HotspotRunner`, settings, environment).
 - Benchmark protocol (`bench`): `DefaultBenchmarkHarness` runs the forks one after the other, interleaved per round in
   alternating target order; `ProcessForkExecutor` starts `ForkMain` in a new JVM (same runtime and class path,
@@ -48,19 +49,23 @@ README describes the measurement protocol; keep it in line with the code.
   `ForkJson` only has the request.
 - `HotspotRunner` stores no warnings, only `notes` (what cannot be derived, e.g. a profile that failed with an
   exception); warnings come from `ResultAnalyzer`.
-- Profiler (`profile`): emulates the dispatch of the style on phoxtrot. ISO: per pattern, per node, first matching
-  rule fires, later rules not matched. SchXslt2 (derived from its `transpile.xsl`): one traversal, per node all rules
-  of all patterns in document order, first match per pattern fires, later matches suppressed but evaluated, group
-  rules always fire. Lets with element content without `as`: document node on ISO, `node()*` on SchXslt2. Only the
-  ISO style predeclares the `xs` prefix (SchXslt2 rejects Schematrons that use it undeclared). The fidelity check
-  (`FidelityChecker` in `schotspot-result`, reference chosen in `HotspotRunner`) compares result IDs per document with
-  a real pipeline of the same style; results without ID are compared as `?`.
-- Verified (2026-12-11) against the real-world Schematrons of the schopti corpus (EN 16931 UBL/CII, Peppol BIS,
-  XRechnung, EHF Order, SimplerInvoicing, Peppol T111): both styles faithful on all documents. Factur-X runs on ISO
-  only (undeclared `xs`).
-- Not supported by the profiler: phases, pattern `@documents`, `@visit-each`, rule lets with element content
-  (`SchematronModel` lists them as limitations). The order between `sch:pattern` and `sch:group` is approximated
-  (patterns first).
+- Profiler (`profile`): runs the real XSLT of the style (`BenchmarkTarget (style, PHOXTROT).createEngineResource`,
+  `getXSLTProvider ().getXSLTTransformer ()` = `PhoxtrotTransformer`) with phoxtrot expression tracing (S73, 0.6.1).
+  `XsltProfileMapping` maps the generated XSLT DOM back to the preprocessed Schematron: rule template = template with an
+  `svrl:fired-rule`, key mode + priority (unique in both styles), matched by `match` and the `test` texts of
+  `svrl:failed-assert`/`successful-report` (an AVT: SchXslt2 doubles `{`/`}`; compare without whitespace); rule let =
+  `xsl:variable/@select`; assert = `xsl:when/@test` T (ISO) or `xsl:if/@test` `not(T)` (SchXslt2), report
+  `xsl:if/@test` T; schema/pattern let = global variable of that name. Equal expressions in a rule are told apart by
+  evaluation order. If no rule agrees in all tests, the rule with the same context and test count that agrees in most
+  (at least half) is taken and the tests come from the XSLT by position, with a run note for each difference (EN 16931
+  CII 1.3.17 defines the abstract pattern parameter `CII-SR-282` twice; the Java preprocessor and the XSLT pipelines
+  use different values). `ProfilingTraceListener` books exclusive cost with a frame stack: mapped calls always get
+  their own item, unmapped calls (pipeline) only if no booked call encloses them; pipeline matches are booked without
+  their mode (ISO traverses once per pattern). The DOM-compiled stylesheet has no line numbers (all 0).
+- Verified (2026-12-11) against the real-world Schematrons of the schopti corpus
+  (`../schopti/schopti-testfiles/src/main/resources/external/corpus`: EN 16931 UBL/CII, Peppol BIS, XRechnung, EHF
+  Order, SimplerInvoicing, Peppol T111): every Schematron expression is mapped on both styles. Factur-X runs on ISO
+  only (SchXslt2 rejects the undeclared `xs`). ISO drops `sch:group` (its rules are "not in the generated XSLT").
 - Warm-up (verified 2026-12-11 on EN 16931 UBL, 19 documents): without a GC before every warm-up iteration the steady
   state was never reached and the measured iterations still drifted by 40 %; the JIT needs about 15-20 s on such a
   workload, hence the default of up to 20 warm-up iterations and the trend check. SchXslt2 setup in a fresh JVM takes

@@ -1,7 +1,7 @@
 {
   "formatVersion":1,
   "toolVersion":"0.1.0-SNAPSHOT",
-  "startedAt":"2026-12-11T18:26:28+01:00",
+  "startedAt":"2026-12-11T20:37:14+01:00",
   "schematron":{
     "path":"src/test/resources/simple/orders.sch",
     "sha256":"56c99ff27f2cc5e137fb80aff531365d6c5506b52fee30b23bbbe82161fb021d",
@@ -41,9 +41,8 @@
     ],
     "libraryVersions":{
       "schotspot":"0.1.0-SNAPSHOT",
-      "schotspot-result":"0.1.0-SNAPSHOT",
       "ph-schematron":"11.2.1-SNAPSHOT",
-      "phoxtrot":"0.6.1-SNAPSHOT",
+      "phoxtrot":"0.6.1",
       "Saxon-HE":"13.1",
       "SchXslt2":"1.11.4",
       "ph-commons":"12.9.1"
@@ -64,20 +63,20 @@
     "forks":2,
     "warmupIterations":2,
     "maxWarmupIterations":4,
-    "measurementIterations":6,
-    "iterationMillis":200,
+    "measurementIterations":5,
+    "iterationMillis":500,
     "steadyStateThreshold":0.05,
     "gcBetweenIterations":true,
     "forkJvm":true,
     "profileWarmupMillis":1000,
-    "profileRounds":2
+    "profileRounds":1
   },
   "benchmark":{
     "ranking":[
       "schxslt2:saxon",
+      "iso:saxon",
       "schxslt2:phoxtrot",
-      "iso:phoxtrot",
-      "iso:saxon"
+      "iso:phoxtrot"
     ],
     "targets":[
       {
@@ -95,102 +94,102 @@
         "summary":{
           "measured":true,
           "passNanos":{
-            "count":12,
-            "median":310114.5,
-            "ciLow":232935.0,
-            "ciHigh":409523.0,
-            "ciConfidence":0.99365234375,
-            "mean":315638.75,
-            "stdDev":67647.61079987836,
-            "mad":54800.0,
-            "min":224715.0,
-            "max":431660.0
+            "count":10,
+            "median":497018.0,
+            "ciLow":364468.0,
+            "ciHigh":620701.0,
+            "ciConfidence":0.998046875,
+            "mean":489585.6,
+            "stdDev":82269.34452448791,
+            "mad":53822.5,
+            "min":364468.0,
+            "max":620701.0
           },
           "setupNanos":{
             "count":2,
-            "median":4.151600835E8,
-            "ciLow":4.04776334E8,
-            "ciHigh":4.25543833E8,
+            "median":6.644160625E8,
+            "ciLow":6.24328042E8,
+            "ciHigh":7.04504083E8,
             "ciConfidence":0.5,
-            "mean":4.151600835E8,
-            "stdDev":1.4684839371184845E7,
-            "mad":1.03837495E7,
-            "min":4.04776334E8,
-            "max":4.25543833E8
+            "mean":6.644160625E8,
+            "stdDev":5.669302227979066E7,
+            "mad":4.00880205E7,
+            "min":6.24328042E8,
+            "max":7.04504083E8
           },
           "firstPassNanos":{
             "count":2,
-            "median":4.48116455E7,
-            "ciLow":3.652975E7,
-            "ciHigh":5.3093541E7,
+            "median":7.3685146E7,
+            "ciLow":6.5592917E7,
+            "ciHigh":8.1777375E7,
             "ciConfidence":0.5,
-            "mean":4.48116455E7,
-            "stdDev":1.1712368938256705E7,
-            "mad":8281895.5,
-            "min":3.652975E7,
-            "max":5.3093541E7
+            "mean":7.3685146E7,
+            "stdDev":1.1444140001628868E7,
+            "mad":8092229.0,
+            "min":6.5592917E7,
+            "max":8.1777375E7
           },
           "allocatedBytesPerPass":{
-            "count":12,
-            "median":933994.0,
-            "ciLow":929437.0,
-            "ciHigh":943607.0,
-            "ciConfidence":0.99365234375,
-            "mean":935413.0833333334,
-            "stdDev":5845.578724881556,
-            "mad":4403.5,
-            "min":929387.0,
-            "max":945804.0
+            "count":10,
+            "median":932065.5,
+            "ciLow":929367.0,
+            "ciHigh":941919.0,
+            "ciConfidence":0.998046875,
+            "mean":933047.0,
+            "stdDev":4080.090603569158,
+            "mad":2586.5,
+            "min":929367.0,
+            "max":941919.0
           },
-          "forkSpread":0.2459269076421773,
-          "measurementDrift":0.3904136347049606,
-          "gcTimeShare":0.0016650031952743323,
+          "forkSpread":0.2950557122679662,
+          "measurementDrift":0.3048138241605464,
+          "gcTimeShare":0.0015990271493239079,
           "warmupSteady":false,
           "outputStable":true,
           "documents":[
             {
               "name":"orders-error.xml",
               "nanos":{
-                "count":12,
-                "median":91888.0,
-                "ciLow":68769.0,
-                "ciHigh":121637.0,
-                "ciConfidence":0.99365234375,
-                "mean":93254.08333333333,
-                "stdDev":19084.761905573363,
-                "mad":15000.5,
-                "min":66861.0,
-                "max":124476.0
+                "count":10,
+                "median":150251.5,
+                "ciLow":109306.0,
+                "ciHigh":181750.0,
+                "ciConfidence":0.998046875,
+                "mean":146347.9,
+                "stdDev":25045.504428938937,
+                "mad":17551.5,
+                "min":109306.0,
+                "max":181750.0
               }
             },
             {
               "name":"orders-invalid.xml",
               "nanos":{
-                "count":12,
-                "median":121996.0,
-                "ciLow":92218.0,
-                "ciHigh":157655.0,
-                "ciConfidence":0.99365234375,
-                "mean":125861.5,
-                "stdDev":28356.701720308472,
-                "mad":23167.0,
-                "min":89328.0,
-                "max":180043.0
+                "count":10,
+                "median":194660.0,
+                "ciLow":144031.0,
+                "ciHigh":252721.0,
+                "ciConfidence":0.998046875,
+                "mean":193403.9,
+                "stdDev":32745.685919250827,
+                "mad":20524.5,
+                "min":144031.0,
+                "max":252721.0
               }
             },
             {
               "name":"orders-valid.xml",
               "nanos":{
-                "count":12,
-                "median":94450.5,
-                "ciLow":71785.0,
-                "ciHigh":126996.0,
-                "ciConfidence":0.99365234375,
-                "mean":96276.08333333333,
-                "stdDev":20546.901290189424,
-                "mad":16448.5,
-                "min":68363.0,
-                "max":129721.0
+                "count":10,
+                "median":151692.0,
+                "ciLow":110859.0,
+                "ciHigh":185803.0,
+                "ciConfidence":0.998046875,
+                "mean":149435.6,
+                "stdDev":24888.69649370082,
+                "mad":18521.5,
+                "min":110859.0,
+                "max":185803.0
               }
             }
           ]
@@ -209,131 +208,119 @@
               }
             },
             "forkIndex":0,
-            "setupNanos":404776334,
-            "firstPassNanos":36529750,
+            "setupNanos":624328042,
+            "firstPassNanos":65592917,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":157,
-                "nanosPerPass":1277282,
-                "allocatedBytesPerPass":984155,
+                "passes":246,
+                "nanosPerPass":2036863,
+                "allocatedBytesPerPass":975993,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  345771,
-                  536161,
-                  394736
+                  564271,
+                  851176,
+                  620274
                 ]
               },
               {
-                "passes":296,
-                "nanosPerPass":677030,
-                "allocatedBytesPerPass":961363,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  183278,
-                  289644,
-                  203684
-                ]
-              },
-              {
-                "passes":370,
-                "nanosPerPass":540865,
-                "allocatedBytesPerPass":948065,
+                "passes":503,
+                "nanosPerPass":995257,
+                "allocatedBytesPerPass":952973,
                 "gcCount":1,
-                "gcMillis":1,
+                "gcMillis":2,
                 "documentNanosPerPass":[
-                  149081,
-                  237248,
-                  154268
+                  270174,
+                  425340,
+                  299074
                 ]
               },
               {
-                "passes":435,
-                "nanosPerPass":460233,
-                "allocatedBytesPerPass":946250,
+                "passes":626,
+                "nanosPerPass":799683,
+                "allocatedBytesPerPass":945596,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  130890,
-                  190940,
-                  138129
+                  226443,
+                  332100,
+                  240729
+                ]
+              },
+              {
+                "passes":547,
+                "nanosPerPass":914939,
+                "allocatedBytesPerPass":944346,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  262227,
+                  376559,
+                  275564
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":464,
-                "nanosPerPass":431660,
-                "allocatedBytesPerPass":945804,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  121637,
-                  180043,
-                  129721
-                ]
-              },
-              {
-                "passes":535,
-                "nanosPerPass":374283,
-                "allocatedBytesPerPass":943607,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  108256,
-                  153949,
-                  111816
-                ]
-              },
-              {
-                "passes":554,
-                "nanosPerPass":361642,
-                "allocatedBytesPerPass":942362,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  105782,
-                  145621,
-                  109982
-                ]
-              },
-              {
-                "passes":618,
-                "nanosPerPass":324412,
-                "allocatedBytesPerPass":938364,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  96832,
-                  127701,
-                  99606
-                ]
-              },
-              {
-                "passes":675,
-                "nanosPerPass":296353,
-                "allocatedBytesPerPass":935538,
+                "passes":806,
+                "nanosPerPass":620701,
+                "allocatedBytesPerPass":941919,
                 "gcCount":1,
                 "gcMillis":2,
                 "documentNanosPerPass":[
-                  87827,
-                  118996,
-                  89295
+                  181750,
+                  252721,
+                  185803
                 ]
               },
               {
-                "passes":728,
-                "nanosPerPass":274743,
-                "allocatedBytesPerPass":934707,
+                "passes":915,
+                "nanosPerPass":546883,
+                "allocatedBytesPerPass":937308,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  82933,
-                  108127,
-                  83457
+                  160680,
+                  213999,
+                  171849
+                ]
+              },
+              {
+                "passes":984,
+                "nanosPerPass":508651,
+                "allocatedBytesPerPass":934703,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  151980,
+                  200115,
+                  156148
+                ]
+              },
+              {
+                "passes":908,
+                "nanosPerPass":550929,
+                "allocatedBytesPerPass":933884,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  168367,
+                  213470,
+                  168578
+                ]
+              },
+              {
+                "passes":1063,
+                "nanosPerPass":470808,
+                "allocatedBytesPerPass":932524,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  143759,
+                  183158,
+                  143476
                 ]
               }
             ],
@@ -376,131 +363,119 @@
               }
             },
             "forkIndex":1,
-            "setupNanos":425543833,
-            "firstPassNanos":53093541,
+            "setupNanos":704504083,
+            "firstPassNanos":81777375,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":123,
-                "nanosPerPass":1633902,
-                "allocatedBytesPerPass":974818,
+                "passes":202,
+                "nanosPerPass":2475770,
+                "allocatedBytesPerPass":965925,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  458519,
-                  696126,
-                  478435
+                  691601,
+                  1023538,
+                  759113
                 ]
               },
               {
-                "passes":277,
-                "nanosPerPass":723034,
-                "allocatedBytesPerPass":946294,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  211364,
-                  292592,
-                  218539
-                ]
-              },
-              {
-                "passes":455,
-                "nanosPerPass":440200,
-                "allocatedBytesPerPass":942277,
+                "passes":470,
+                "nanosPerPass":1064715,
+                "allocatedBytesPerPass":944182,
                 "gcCount":1,
                 "gcMillis":1,
                 "documentNanosPerPass":[
-                  133117,
-                  177352,
-                  129394
+                  309157,
+                  433503,
+                  321038
                 ]
               },
               {
-                "passes":478,
-                "nanosPerPass":418421,
-                "allocatedBytesPerPass":935402,
+                "passes":593,
+                "nanosPerPass":843887,
+                "allocatedBytesPerPass":937138,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  121845,
-                  169488,
-                  126774
+                  251297,
+                  335852,
+                  255878
+                ]
+              },
+              {
+                "passes":616,
+                "nanosPerPass":812321,
+                "allocatedBytesPerPass":933407,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  244557,
+                  314662,
+                  252256
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":489,
-                "nanosPerPass":409523,
-                "allocatedBytesPerPass":933281,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  124476,
-                  157655,
-                  126996
-                ]
-              },
-              {
-                "passes":618,
-                "nanosPerPass":323876,
-                "allocatedBytesPerPass":932192,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  95949,
-                  124996,
-                  102607
-                ]
-              },
-              {
-                "passes":711,
-                "nanosPerPass":281481,
-                "allocatedBytesPerPass":930721,
+                "passes":908,
+                "nanosPerPass":550752,
+                "allocatedBytesPerPass":931607,
                 "gcCount":1,
                 "gcMillis":2,
                 "documentNanosPerPass":[
-                  83946,
-                  112417,
-                  84888
+                  167239,
+                  216370,
+                  166587
                 ]
               },
               {
-                "passes":794,
-                "nanosPerPass":252042,
-                "allocatedBytesPerPass":929557,
+                "passes":1031,
+                "nanosPerPass":485385,
+                "allocatedBytesPerPass":930232,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  75781,
-                  99287,
-                  76797
+                  148523,
+                  189205,
+                  147236
                 ]
               },
               {
-                "passes":859,
-                "nanosPerPass":232935,
-                "allocatedBytesPerPass":929437,
-                "gcCount":0,
-                "gcMillis":0,
+                "passes":1250,
+                "nanosPerPass":400235,
+                "allocatedBytesPerPass":929396,
+                "gcCount":1,
+                "gcMillis":4,
                 "documentNanosPerPass":[
-                  68769,
-                  92218,
-                  71785
+                  116511,
+                  162084,
+                  121366
                 ]
               },
               {
-                "passes":891,
-                "nanosPerPass":224715,
-                "allocatedBytesPerPass":929387,
+                "passes":1260,
+                "nanosPerPass":397044,
+                "allocatedBytesPerPass":929530,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  66861,
-                  89328,
-                  68363
+                  115364,
+                  158886,
+                  122454
+                ]
+              },
+              {
+                "passes":1372,
+                "nanosPerPass":364468,
+                "allocatedBytesPerPass":929367,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  109306,
+                  144031,
+                  110859
                 ]
               }
             ],
@@ -547,102 +522,102 @@
         "summary":{
           "measured":true,
           "passNanos":{
-            "count":12,
-            "median":305635.5,
-            "ciLow":231066.0,
-            "ciHigh":394170.0,
-            "ciConfidence":0.99365234375,
-            "mean":323978.1666666667,
-            "stdDev":83233.69343419147,
-            "mad":34739.5,
-            "min":225964.0,
-            "max":539087.0
+            "count":10,
+            "median":512123.5,
+            "ciLow":439118.0,
+            "ciHigh":611483.0,
+            "ciConfidence":0.998046875,
+            "mean":520240.8,
+            "stdDev":54639.294547259866,
+            "mad":24382.5,
+            "min":439118.0,
+            "max":611483.0
           },
           "setupNanos":{
             "count":2,
-            "median":2.49772479E8,
-            "ciLow":2.48394041E8,
-            "ciHigh":2.51150917E8,
+            "median":4.13006479E8,
+            "ciLow":4.10037625E8,
+            "ciHigh":4.15975333E8,
             "ciConfidence":0.5,
-            "mean":2.49772479E8,
-            "stdDev":1949405.7144904444,
-            "mad":1378438.0,
-            "min":2.48394041E8,
-            "max":2.51150917E8
+            "mean":4.13006479E8,
+            "stdDev":4198593.591505613,
+            "mad":2968854.0,
+            "min":4.10037625E8,
+            "max":4.15975333E8
           },
           "firstPassNanos":{
             "count":2,
-            "median":4.0694583E7,
-            "ciLow":3.8953875E7,
-            "ciHigh":4.2435291E7,
+            "median":7.38303125E7,
+            "ciLow":7.2336417E7,
+            "ciHigh":7.5324208E7,
             "ciConfidence":0.5,
-            "mean":4.0694583E7,
-            "stdDev":2461732.8617313458,
-            "mad":1740708.0,
-            "min":3.8953875E7,
-            "max":4.2435291E7
+            "mean":7.38303125E7,
+            "stdDev":2112687.276868136,
+            "mad":1493895.5,
+            "min":7.2336417E7,
+            "max":7.5324208E7
           },
           "allocatedBytesPerPass":{
-            "count":12,
-            "median":731237.0,
-            "ciLow":728872.0,
-            "ciHigh":732129.0,
-            "ciConfidence":0.99365234375,
-            "mean":730870.6666666666,
-            "stdDev":1368.4250624404508,
-            "mad":830.0,
-            "min":728769.0,
-            "max":732980.0
+            "count":10,
+            "median":730812.0,
+            "ciLow":728895.0,
+            "ciHigh":732867.0,
+            "ciConfidence":0.998046875,
+            "mean":730800.0,
+            "stdDev":1216.8160638869513,
+            "mad":918.0,
+            "min":728895.0,
+            "max":732867.0
           },
-          "forkSpread":0.16694559368921477,
-          "measurementDrift":0.36334207542433766,
-          "gcTimeShare":4.162028675328742E-4,
+          "forkSpread":0.00851942939544856,
+          "measurementDrift":0.09852493028618942,
+          "gcTimeShare":7.993224302025013E-4,
           "warmupSteady":false,
           "outputStable":true,
           "documents":[
             {
               "name":"orders-error.xml",
               "nanos":{
-                "count":12,
-                "median":92444.5,
-                "ciLow":70714.0,
-                "ciHigh":121845.0,
-                "ciConfidence":0.99365234375,
-                "mean":96647.25,
-                "stdDev":22962.173460339665,
-                "mad":11882.5,
-                "min":68659.0,
-                "max":152012.0
+                "count":10,
+                "median":152895.0,
+                "ciLow":130420.0,
+                "ciHigh":185372.0,
+                "ciConfidence":0.998046875,
+                "mean":154323.0,
+                "stdDev":16720.152943213303,
+                "mad":6302.0,
+                "min":130420.0,
+                "max":185372.0
               }
             },
             {
               "name":"orders-invalid.xml",
               "nanos":{
-                "count":12,
-                "median":117934.5,
-                "ciLow":87506.0,
-                "ciHigh":143421.0,
-                "ciConfidence":0.99365234375,
-                "mean":124164.08333333333,
-                "stdDev":31853.630261095925,
-                "mad":12302.0,
-                "min":86508.0,
-                "max":208818.0
+                "count":10,
+                "median":201636.5,
+                "ciLow":170423.0,
+                "ciHigh":237671.0,
+                "ciConfidence":0.998046875,
+                "mean":203279.7,
+                "stdDev":21654.766624617932,
+                "mad":9753.5,
+                "min":170423.0,
+                "max":237671.0
               }
             },
             {
               "name":"orders-valid.xml",
               "nanos":{
-                "count":12,
-                "median":95401.5,
-                "ciLow":72614.0,
-                "ciHigh":128513.0,
-                "ciConfidence":0.99365234375,
-                "mean":102790.91666666667,
-                "stdDev":28575.126728290794,
-                "mad":10480.5,
-                "min":70545.0,
-                "max":177543.0
+                "count":10,
+                "median":161726.0,
+                "ciLow":136261.0,
+                "ciHigh":187743.0,
+                "ciConfidence":0.998046875,
+                "mean":162040.7,
+                "stdDev":16910.38472556632,
+                "mad":7763.5,
+                "min":136261.0,
+                "max":187743.0
               }
             }
           ]
@@ -661,131 +636,119 @@
               }
             },
             "forkIndex":0,
-            "setupNanos":251150917,
-            "firstPassNanos":38953875,
+            "setupNanos":415975333,
+            "firstPassNanos":72336417,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":111,
-                "nanosPerPass":1802293,
-                "allocatedBytesPerPass":767302,
+                "passes":182,
+                "nanosPerPass":2750006,
+                "allocatedBytesPerPass":762825,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  483320,
-                  764352,
-                  553686
+                  717095,
+                  1186203,
+                  845239
                 ]
               },
               {
-                "passes":206,
-                "nanosPerPass":971660,
-                "allocatedBytesPerPass":748620,
+                "passes":384,
+                "nanosPerPass":1304973,
+                "allocatedBytesPerPass":745321,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  273988,
-                  404570,
-                  292125
+                  359676,
+                  546239,
+                  397937
                 ]
               },
               {
-                "passes":313,
-                "nanosPerPass":640771,
-                "allocatedBytesPerPass":741014,
-                "gcCount":0,
+                "passes":521,
+                "nanosPerPass":960216,
+                "allocatedBytesPerPass":740300,
+                "gcCount":1,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  185988,
-                  247857,
-                  205985
+                  274179,
+                  377529,
+                  307569
                 ]
               },
               {
-                "passes":403,
-                "nanosPerPass":497101,
-                "allocatedBytesPerPass":735130,
+                "passes":623,
+                "nanosPerPass":802644,
+                "allocatedBytesPerPass":734120,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  139832,
-                  192749,
-                  163928
+                  239242,
+                  310447,
+                  252135
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":508,
-                "nanosPerPass":394170,
-                "allocatedBytesPerPass":732129,
+                "passes":819,
+                "nanosPerPass":611483,
+                "allocatedBytesPerPass":732867,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  185372,
+                  237671,
+                  187743
+                ]
+              },
+              {
+                "passes":983,
+                "nanosPerPass":508885,
+                "allocatedBytesPerPass":731598,
                 "gcCount":1,
-                "gcMillis":0,
+                "gcMillis":2,
                 "documentNanosPerPass":[
-                  121845,
-                  143421,
-                  128513
+                  155467,
+                  195082,
+                  157761
                 ]
               },
               {
-                "passes":635,
-                "nanosPerPass":315022,
-                "allocatedBytesPerPass":731934,
+                "passes":941,
+                "nanosPerPass":532074,
+                "allocatedBytesPerPass":730839,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  96248,
-                  120185,
-                  98288
+                  157818,
+                  206493,
+                  167161
                 ]
               },
               {
-                "passes":677,
-                "nanosPerPass":295571,
-                "allocatedBytesPerPass":731250,
+                "passes":981,
+                "nanosPerPass":509942,
+                "allocatedBytesPerPass":729763,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  87078,
-                  115684,
-                  92515
+                  150993,
+                  199045,
+                  159261
                 ]
               },
               {
-                "passes":733,
-                "nanosPerPass":273230,
-                "allocatedBytesPerPass":729930,
+                "passes":1140,
+                "nanosPerPass":439118,
+                "allocatedBytesPerPass":729612,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  80192,
-                  106032,
-                  86703
-                ]
-              },
-              {
-                "passes":868,
-                "nanosPerPass":231066,
-                "allocatedBytesPerPass":728872,
-                "gcCount":1,
-                "gcMillis":1,
-                "documentNanosPerPass":[
-                  70714,
-                  87506,
-                  72614
-                ]
-              },
-              {
-                "passes":888,
-                "nanosPerPass":225964,
-                "allocatedBytesPerPass":728769,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  68659,
-                  86508,
-                  70545
+                  130420,
+                  170423,
+                  137757
                 ]
               }
             ],
@@ -828,131 +791,119 @@
               }
             },
             "forkIndex":1,
-            "setupNanos":248394041,
-            "firstPassNanos":42435291,
+            "setupNanos":410037625,
+            "firstPassNanos":75324208,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":110,
-                "nanosPerPass":1826664,
-                "allocatedBytesPerPass":765887,
+                "passes":179,
+                "nanosPerPass":2796043,
+                "allocatedBytesPerPass":763721,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  489354,
-                  779059,
-                  557282
+                  756470,
+                  1180483,
+                  857610
                 ]
               },
               {
-                "passes":152,
-                "nanosPerPass":1316414,
-                "allocatedBytesPerPass":750984,
+                "passes":273,
+                "nanosPerPass":1835156,
+                "allocatedBytesPerPass":745418,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  358329,
-                  533570,
-                  423270
+                  517884,
+                  756206,
+                  559255
                 ]
               },
               {
-                "passes":242,
-                "nanosPerPass":830200,
-                "allocatedBytesPerPass":742817,
+                "passes":392,
+                "nanosPerPass":1277316,
+                "allocatedBytesPerPass":740004,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  235974,
-                  333063,
-                  260012
+                  371622,
+                  510796,
+                  393589
                 ]
               },
               {
-                "passes":343,
-                "nanosPerPass":583364,
-                "allocatedBytesPerPass":738935,
-                "gcCount":0,
+                "passes":588,
+                "nanosPerPass":851133,
+                "allocatedBytesPerPass":734111,
+                "gcCount":1,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  163774,
-                  229663,
-                  189271
+                  252110,
+                  331499,
+                  266614
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":371,
-                "nanosPerPass":539087,
-                "allocatedBytesPerPass":732980,
+                "passes":841,
+                "nanosPerPass":594752,
+                "allocatedBytesPerPass":731905,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  152012,
-                  208818,
-                  177543
+                  176862,
+                  233328,
+                  183921
                 ]
               },
               {
-                "passes":610,
-                "nanosPerPass":328141,
-                "allocatedBytesPerPass":731832,
+                "passes":994,
+                "nanosPerPass":503393,
+                "allocatedBytesPerPass":731599,
                 "gcCount":1,
-                "gcMillis":0,
+                "gcMillis":2,
                 "documentNanosPerPass":[
-                  97954,
-                  125685,
-                  104124
+                  150723,
+                  196729,
+                  155412
                 ]
               },
               {
-                "passes":584,
-                "nanosPerPass":342709,
-                "allocatedBytesPerPass":731659,
+                "passes":1118,
+                "nanosPerPass":447518,
+                "allocatedBytesPerPass":730785,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  103957,
-                  130636,
-                  107640
+                  135564,
+                  175209,
+                  136261
                 ]
               },
               {
-                "passes":562,
-                "nanosPerPass":356185,
-                "allocatedBytesPerPass":731224,
+                "passes":925,
+                "nanosPerPass":540938,
+                "allocatedBytesPerPass":730137,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  105226,
-                  137789,
-                  112722
+                  154797,
+                  214589,
+                  170939
                 ]
               },
               {
-                "passes":676,
-                "nanosPerPass":296249,
-                "allocatedBytesPerPass":730469,
+                "passes":973,
+                "nanosPerPass":514305,
+                "allocatedBytesPerPass":728895,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  88641,
-                  115131,
-                  92134
-                ]
-              },
-              {
-                "passes":689,
-                "nanosPerPass":290344,
-                "allocatedBytesPerPass":729400,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  87241,
-                  112574,
-                  90150
+                  145214,
+                  204228,
+                  164191
                 ]
               }
             ],
@@ -999,102 +950,102 @@
         "summary":{
           "measured":true,
           "passNanos":{
-            "count":12,
-            "median":294229.0,
-            "ciLow":246168.0,
-            "ciHigh":348456.0,
-            "ciConfidence":0.99365234375,
-            "mean":298061.5,
-            "stdDev":42823.65933686658,
-            "mad":27171.0,
-            "min":235373.0,
-            "max":377020.0
+            "count":10,
+            "median":473803.5,
+            "ciLow":372890.0,
+            "ciHigh":700150.0,
+            "ciConfidence":0.998046875,
+            "mean":502046.5,
+            "stdDev":120251.7380186249,
+            "mad":79626.5,
+            "min":372890.0,
+            "max":700150.0
           },
           "setupNanos":{
             "count":2,
-            "median":3.36506834E8,
-            "ciLow":3.35469709E8,
-            "ciHigh":3.37543959E8,
+            "median":6.40315333E8,
+            "ciLow":6.02227916E8,
+            "ciHigh":6.7840275E8,
             "ciConfidence":0.5,
-            "mean":3.36506834E8,
-            "stdDev":1466716.2408761962,
-            "mad":1037125.0,
-            "min":3.35469709E8,
-            "max":3.37543959E8
+            "mean":6.40315333E8,
+            "stdDev":5.386374167715958E7,
+            "mad":3.8087417E7,
+            "min":6.02227916E8,
+            "max":6.7840275E8
           },
           "firstPassNanos":{
             "count":2,
-            "median":4.15428955E7,
-            "ciLow":4.0439208E7,
-            "ciHigh":4.2646583E7,
+            "median":8.32045625E7,
+            "ciLow":7.8036E7,
+            "ciHigh":8.8373125E7,
             "ciConfidence":0.5,
-            "mean":4.15428955E7,
-            "stdDev":1560849.8311216554,
-            "mad":1103687.5,
-            "min":4.0439208E7,
-            "max":4.2646583E7
+            "mean":8.32045625E7,
+            "stdDev":7309451.18547299,
+            "mad":5168562.5,
+            "min":7.8036E7,
+            "max":8.8373125E7
           },
           "allocatedBytesPerPass":{
-            "count":12,
-            "median":934126.5,
-            "ciLow":931750.0,
-            "ciHigh":937835.0,
-            "ciConfidence":0.99365234375,
-            "mean":934538.75,
-            "stdDev":2665.2065969724476,
-            "mad":2129.0,
-            "min":931362.0,
-            "max":939452.0
+            "count":10,
+            "median":932235.5,
+            "ciLow":929741.0,
+            "ciHigh":937537.0,
+            "ciConfidence":0.998046875,
+            "mean":932731.9,
+            "stdDev":2520.800994833895,
+            "mad":1894.0,
+            "min":929741.0,
+            "max":937537.0
           },
-          "forkSpread":0.070689836827777,
-          "measurementDrift":0.28794630994769166,
-          "gcTimeShare":8.30763694342695E-4,
+          "forkSpread":0.028351415724029053,
+          "measurementDrift":0.572975165513015,
+          "gcTimeShare":0.0021986673705571,
           "warmupSteady":false,
           "outputStable":true,
           "documents":[
             {
               "name":"orders-error.xml",
               "nanos":{
-                "count":12,
-                "median":110397.0,
-                "ciLow":89853.0,
-                "ciHigh":129103.0,
-                "ciConfidence":0.99365234375,
-                "mean":110388.41666666667,
-                "stdDev":16514.279740759528,
-                "mad":12626.0,
-                "min":85450.0,
-                "max":140429.0
+                "count":10,
+                "median":172184.0,
+                "ciLow":137279.0,
+                "ciHigh":262666.0,
+                "ciConfidence":0.998046875,
+                "mean":186166.5,
+                "stdDev":46625.302399376815,
+                "mad":29223.5,
+                "min":137279.0,
+                "max":262666.0
               }
             },
             {
               "name":"orders-invalid.xml",
               "nanos":{
-                "count":12,
-                "median":97983.5,
-                "ciLow":85265.0,
-                "ciHigh":118504.0,
-                "ciConfidence":0.99365234375,
-                "mean":101533.58333333333,
-                "stdDev":14205.827405158474,
-                "mad":9085.0,
-                "min":81770.0,
-                "max":129911.0
+                "count":10,
+                "median":163370.5,
+                "ciLow":129421.0,
+                "ciHigh":243156.0,
+                "ciConfidence":0.998046875,
+                "mean":171621.0,
+                "stdDev":40354.85330305527,
+                "mad":27914.5,
+                "min":129421.0,
+                "max":243156.0
               }
             },
             {
               "name":"orders-valid.xml",
               "nanos":{
-                "count":12,
-                "median":85609.5,
-                "ciLow":70851.0,
-                "ciHigh":100538.0,
-                "ciConfidence":0.99365234375,
-                "mean":85893.83333333333,
-                "stdDev":12263.540581987758,
-                "mad":9009.5,
-                "min":67965.0,
-                "max":106387.0
+                "count":10,
+                "median":137861.0,
+                "ciLow":105908.0,
+                "ciHigh":199062.0,
+                "ciConfidence":0.998046875,
+                "mean":143837.6,
+                "stdDev":33434.66856489599,
+                "mad":24425.5,
+                "min":105908.0,
+                "max":199062.0
               }
             }
           ]
@@ -1113,131 +1064,119 @@
               }
             },
             "forkIndex":0,
-            "setupNanos":335469709,
-            "firstPassNanos":42646583,
+            "setupNanos":678402750,
+            "firstPassNanos":88373125,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":112,
-                "nanosPerPass":1789250,
-                "allocatedBytesPerPass":984468,
+                "passes":133,
+                "nanosPerPass":3761279,
+                "allocatedBytesPerPass":982253,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  573123,
-                  697532,
-                  517869
+                  1206409,
+                  1460976,
+                  1092240
                 ]
               },
               {
-                "passes":234,
-                "nanosPerPass":855734,
-                "allocatedBytesPerPass":957991,
+                "passes":267,
+                "nanosPerPass":1877262,
+                "allocatedBytesPerPass":954335,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  310439,
-                  302426,
-                  242233
+                  684907,
+                  660312,
+                  530552
                 ]
               },
               {
-                "passes":374,
-                "nanosPerPass":535287,
-                "allocatedBytesPerPass":949700,
+                "passes":390,
+                "nanosPerPass":1282079,
+                "allocatedBytesPerPass":946858,
                 "gcCount":1,
-                "gcMillis":1,
+                "gcMillis":2,
                 "documentNanosPerPass":[
-                  200733,
-                  186737,
-                  147359
+                  490318,
+                  441254,
+                  349144
                 ]
               },
               {
-                "passes":494,
-                "nanosPerPass":405959,
-                "allocatedBytesPerPass":942988,
+                "passes":564,
+                "nanosPerPass":886556,
+                "allocatedBytesPerPass":939664,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  150854,
-                  141131,
-                  113646
+                  335869,
+                  300610,
+                  249171
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":575,
-                "nanosPerPass":348456,
-                "allocatedBytesPerPass":937835,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  129103,
-                  118504,
-                  100538
-                ]
-              },
-              {
-                "passes":639,
-                "nanosPerPass":313758,
-                "allocatedBytesPerPass":936126,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  114552,
-                  107484,
-                  91446
-                ]
-              },
-              {
-                "passes":630,
-                "nanosPerPass":317780,
-                "allocatedBytesPerPass":934210,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  119365,
-                  106653,
-                  91441
-                ]
-              },
-              {
-                "passes":681,
-                "nanosPerPass":295443,
-                "allocatedBytesPerPass":932506,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  112114,
-                  97835,
-                  85240
-                ]
-              },
-              {
-                "passes":735,
-                "nanosPerPass":272405,
-                "allocatedBytesPerPass":931750,
+                "passes":715,
+                "nanosPerPass":700150,
+                "allocatedBytesPerPass":937537,
                 "gcCount":1,
-                "gcMillis":1,
+                "gcMillis":3,
                 "documentNanosPerPass":[
-                  98833,
-                  94934,
-                  78435
+                  257282,
+                  243156,
+                  199062
                 ]
               },
               {
-                "passes":813,
-                "nanosPerPass":246168,
-                "allocatedBytesPerPass":931362,
+                "passes":903,
+                "nanosPerPass":554096,
+                "allocatedBytesPerPass":934887,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  89853,
-                  85265,
-                  70851
+                  204377,
+                  190444,
+                  158811
+                ]
+              },
+              {
+                "passes":1071,
+                "nanosPerPass":467087,
+                "allocatedBytesPerPass":932770,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  170389,
+                  161110,
+                  135226
+                ]
+              },
+              {
+                "passes":1250,
+                "nanosPerPass":400144,
+                "allocatedBytesPerPass":931701,
+                "gcCount":1,
+                "gcMillis":3,
+                "documentNanosPerPass":[
+                  146316,
+                  138987,
+                  114508
+                ]
+              },
+              {
+                "passes":1267,
+                "nanosPerPass":394843,
+                "allocatedBytesPerPass":931656,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  147885,
+                  134342,
+                  112317
                 ]
               }
             ],
@@ -1280,131 +1219,119 @@
               }
             },
             "forkIndex":1,
-            "setupNanos":337543959,
-            "firstPassNanos":40439208,
+            "setupNanos":602227916,
+            "firstPassNanos":78036000,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":100,
-                "nanosPerPass":2006311,
-                "allocatedBytesPerPass":985112,
+                "passes":141,
+                "nanosPerPass":3549881,
+                "allocatedBytesPerPass":980694,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  651642,
-                  769211,
-                  584704
+                  1163867,
+                  1350430,
+                  1033890
                 ]
               },
               {
-                "passes":213,
-                "nanosPerPass":940303,
-                "allocatedBytesPerPass":957262,
+                "passes":275,
+                "nanosPerPass":1822027,
+                "allocatedBytesPerPass":953315,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  343451,
-                  334202,
-                  261938
+                  657008,
+                  650470,
+                  513207
                 ]
               },
               {
-                "passes":300,
-                "nanosPerPass":667697,
-                "allocatedBytesPerPass":949965,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  248251,
-                  235029,
-                  183803
-                ]
-              },
-              {
-                "passes":452,
-                "nanosPerPass":442646,
-                "allocatedBytesPerPass":943882,
+                "passes":395,
+                "nanosPerPass":1267779,
+                "allocatedBytesPerPass":946373,
                 "gcCount":1,
-                "gcMillis":1,
+                "gcMillis":3,
                 "documentNanosPerPass":[
-                  167816,
-                  152061,
-                  122349
+                  478558,
+                  438990,
+                  349186
+                ]
+              },
+              {
+                "passes":560,
+                "nanosPerPass":893996,
+                "allocatedBytesPerPass":937966,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  344843,
+                  298700,
+                  249612
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":534,
-                "nanosPerPass":377020,
-                "allocatedBytesPerPass":939452,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  140429,
-                  129911,
-                  106387
-                ]
-              },
-              {
-                "passes":590,
-                "nanosPerPass":339294,
-                "allocatedBytesPerPass":937242,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  125752,
-                  114026,
-                  99244
-                ]
-              },
-              {
-                "passes":683,
-                "nanosPerPass":293015,
-                "allocatedBytesPerPass":935322,
+                "passes":733,
+                "nanosPerPass":682328,
+                "allocatedBytesPerPass":935211,
                 "gcCount":1,
-                "gcMillis":1,
+                "gcMillis":3,
                 "documentNanosPerPass":[
-                  108680,
-                  98132,
-                  85979
+                  262666,
+                  227244,
+                  191810
                 ]
               },
               {
-                "passes":737,
-                "nanosPerPass":274588,
-                "allocatedBytesPerPass":934043,
+                "passes":877,
+                "nanosPerPass":570251,
+                "allocatedBytesPerPass":933133,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  103821,
-                  92630,
-                  77931
+                  215562,
+                  190852,
+                  163359
                 ]
               },
               {
-                "passes":762,
-                "nanosPerPass":263438,
-                "allocatedBytesPerPass":932749,
+                "passes":1041,
+                "nanosPerPass":480520,
+                "allocatedBytesPerPass":930868,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  96709,
-                  91259,
-                  75269
+                  173979,
+                  165631,
+                  140496
                 ]
               },
               {
-                "passes":850,
-                "nanosPerPass":235373,
-                "allocatedBytesPerPass":931868,
+                "passes":1342,
+                "nanosPerPass":372890,
+                "allocatedBytesPerPass":929741,
+                "gcCount":1,
+                "gcMillis":2,
+                "documentNanosPerPass":[
+                  137279,
+                  129421,
+                  105908
+                ]
+              },
+              {
+                "passes":1257,
+                "nanosPerPass":398156,
+                "allocatedBytesPerPass":929815,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  85450,
-                  81770,
-                  67965
+                  145930,
+                  135023,
+                  116879
                 ]
               }
             ],
@@ -1451,102 +1378,102 @@
         "summary":{
           "measured":true,
           "passNanos":{
-            "count":12,
-            "median":297861.5,
-            "ciLow":243804.0,
-            "ciHigh":333487.0,
-            "ciConfidence":0.99365234375,
-            "mean":294767.0833333333,
-            "stdDev":37808.342620639916,
-            "mad":11633.5,
-            "min":243109.0,
-            "max":374631.0
+            "count":10,
+            "median":504995.5,
+            "ciLow":433554.0,
+            "ciHigh":622703.0,
+            "ciConfidence":0.998046875,
+            "mean":518575.6,
+            "stdDev":67547.93972217887,
+            "mad":48650.5,
+            "min":433554.0,
+            "max":622703.0
           },
           "setupNanos":{
             "count":2,
-            "median":2.010821455E8,
-            "ciLow":1.98514916E8,
-            "ciHigh":2.03649375E8,
+            "median":3.5739175E8,
+            "ciLow":3.4635375E8,
+            "ciHigh":3.6842975E8,
             "ciConfidence":0.5,
-            "mean":2.010821455E8,
-            "stdDev":3630610.7766242996,
-            "mad":2567229.5,
-            "min":1.98514916E8,
-            "max":2.03649375E8
+            "mean":3.5739175E8,
+            "stdDev":1.5610089301474223E7,
+            "mad":1.1038E7,
+            "min":3.4635375E8,
+            "max":3.6842975E8
           },
           "firstPassNanos":{
             "count":2,
-            "median":4.66061875E7,
-            "ciLow":4.6566E7,
-            "ciHigh":4.6646375E7,
+            "median":7.90661875E7,
+            "ciLow":7.6225542E7,
+            "ciHigh":8.1906833E7,
             "ciConfidence":0.5,
-            "mean":4.66061875E7,
-            "stdDev":56833.70753786876,
-            "mad":40187.5,
-            "min":4.6566E7,
-            "max":4.6646375E7
+            "mean":7.90661875E7,
+            "stdDev":4017279.391994102,
+            "mad":2840645.5,
+            "min":7.6225542E7,
+            "max":8.1906833E7
           },
           "allocatedBytesPerPass":{
-            "count":12,
-            "median":745217.5,
-            "ciLow":742313.0,
-            "ciHigh":748551.0,
-            "ciConfidence":0.99365234375,
-            "mean":745331.3333333334,
-            "stdDev":2189.0195120743956,
-            "mad":1233.0,
-            "min":741852.0,
-            "max":748721.0
+            "count":10,
+            "median":745289.0,
+            "ciLow":742363.0,
+            "ciHigh":748405.0,
+            "ciConfidence":0.998046875,
+            "mean":745020.9,
+            "stdDev":2204.3474443824766,
+            "mad":1835.5,
+            "min":742363.0,
+            "max":748405.0
           },
-          "forkSpread":0.011938434473740312,
-          "measurementDrift":0.36784876376105397,
-          "gcTimeShare":8.326359022366284E-4,
+          "forkSpread":0.045935062787688205,
+          "measurementDrift":0.28429050403644246,
+          "gcTimeShare":3.998588841217972E-4,
           "warmupSteady":false,
           "outputStable":true,
           "documents":[
             {
               "name":"orders-error.xml",
               "nanos":{
-                "count":12,
-                "median":89977.5,
-                "ciLow":75143.0,
-                "ciHigh":102315.0,
-                "ciConfidence":0.99365234375,
-                "mean":89496.66666666667,
-                "stdDev":12071.675897310073,
-                "mad":4702.5,
-                "min":74588.0,
-                "max":116857.0
+                "count":10,
+                "median":153015.0,
+                "ciLow":129620.0,
+                "ciHigh":192806.0,
+                "ciConfidence":0.998046875,
+                "mean":156155.7,
+                "stdDev":21482.60449785154,
+                "mad":17498.0,
+                "min":129620.0,
+                "max":192806.0
               }
             },
             {
               "name":"orders-invalid.xml",
               "nanos":{
-                "count":12,
-                "median":112871.0,
-                "ciLow":93134.0,
-                "ciHigh":126631.0,
-                "ciConfidence":0.99365234375,
-                "mean":111722.08333333333,
-                "stdDev":13748.893135338922,
-                "mad":3747.5,
-                "min":90891.0,
-                "max":139219.0
+                "count":10,
+                "median":194804.5,
+                "ciLow":169064.0,
+                "ciHigh":235295.0,
+                "ciConfidence":0.998046875,
+                "mean":199570.6,
+                "stdDev":23991.5695897075,
+                "mad":17321.5,
+                "min":169064.0,
+                "max":235295.0
               }
             },
             {
               "name":"orders-valid.xml",
               "nanos":{
-                "count":12,
-                "median":94137.5,
-                "ciLow":76004.0,
-                "ciHigh":104193.0,
-                "ciConfidence":0.99365234375,
-                "mean":93249.33333333333,
-                "stdDev":12104.080644246562,
-                "mad":4164.0,
-                "min":75861.0,
-                "max":118138.0
+                "count":10,
+                "median":156886.0,
+                "ciLow":134396.0,
+                "ciHigh":193909.0,
+                "ciConfidence":0.998046875,
+                "mean":162258.3,
+                "stdDev":22186.35773047132,
+                "mad":14089.5,
+                "min":134396.0,
+                "max":193909.0
               }
             }
           ]
@@ -1565,131 +1492,119 @@
               }
             },
             "forkIndex":0,
-            "setupNanos":198514916,
-            "firstPassNanos":46566000,
+            "setupNanos":346353750,
+            "firstPassNanos":76225542,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":102,
-                "nanosPerPass":1973612,
-                "allocatedBytesPerPass":787004,
+                "passes":174,
+                "nanosPerPass":2878794,
+                "allocatedBytesPerPass":780392,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  514637,
-                  824348,
-                  633482
+                  756678,
+                  1205097,
+                  915670
                 ]
               },
               {
-                "passes":196,
-                "nanosPerPass":1027202,
-                "allocatedBytesPerPass":765355,
+                "passes":263,
+                "nanosPerPass":1902911,
+                "allocatedBytesPerPass":761673,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  292814,
-                  414407,
-                  319147
+                  555715,
+                  751652,
+                  593893
                 ]
               },
               {
-                "passes":252,
-                "nanosPerPass":794816,
-                "allocatedBytesPerPass":755646,
+                "passes":419,
+                "nanosPerPass":1195126,
+                "allocatedBytesPerPass":752044,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  235973,
-                  310758,
-                  246985
+                  353152,
+                  467002,
+                  373590
                 ]
               },
               {
-                "passes":352,
-                "nanosPerPass":568409,
-                "allocatedBytesPerPass":750216,
-                "gcCount":0,
-                "gcMillis":0,
+                "passes":638,
+                "nanosPerPass":784089,
+                "allocatedBytesPerPass":746593,
+                "gcCount":1,
+                "gcMillis":1,
                 "documentNanosPerPass":[
-                  163951,
-                  216203,
-                  187462
+                  241254,
+                  297504,
+                  244453
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":655,
-                "nanosPerPass":305548,
-                "allocatedBytesPerPass":745985,
-                "gcCount":1,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  92722,
-                  114361,
-                  98170
-                ]
-              },
-              {
-                "passes":650,
-                "nanosPerPass":307749,
-                "allocatedBytesPerPass":745690,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  93394,
-                  116145,
-                  97918
-                ]
-              },
-              {
-                "passes":649,
-                "nanosPerPass":308318,
-                "allocatedBytesPerPass":744745,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  92474,
-                  117092,
-                  98433
-                ]
-              },
-              {
-                "passes":683,
-                "nanosPerPass":293044,
-                "allocatedBytesPerPass":743519,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  88314,
-                  111381,
-                  93051
-                ]
-              },
-              {
-                "passes":705,
-                "nanosPerPass":285051,
-                "allocatedBytesPerPass":742313,
+                "passes":824,
+                "nanosPerPass":606987,
+                "allocatedBytesPerPass":745612,
                 "gcCount":1,
                 "gcMillis":1,
                 "documentNanosPerPass":[
-                  84157,
-                  109778,
-                  90818
+                  182196,
+                  231088,
+                  193023
                 ]
               },
               {
-                "passes":797,
-                "nanosPerPass":250984,
-                "allocatedBytesPerPass":741852,
+                "passes":843,
+                "nanosPerPass":593483,
+                "allocatedBytesPerPass":743708,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  75143,
-                  96027,
-                  79566
+                  176840,
+                  227419,
+                  188528
+                ]
+              },
+              {
+                "passes":1014,
+                "nanosPerPass":493397,
+                "allocatedBytesPerPass":742538,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  150076,
+                  190856,
+                  151875
+                ]
+              },
+              {
+                "passes":1154,
+                "nanosPerPass":433554,
+                "allocatedBytesPerPass":742365,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  129620,
+                  169064,
+                  134396
+                ]
+              },
+              {
+                "passes":1070,
+                "nanosPerPass":467367,
+                "allocatedBytesPerPass":742363,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  136818,
+                  182023,
+                  147925
                 ]
               }
             ],
@@ -1732,131 +1647,119 @@
               }
             },
             "forkIndex":1,
-            "setupNanos":203649375,
-            "firstPassNanos":46646375,
+            "setupNanos":368429750,
+            "firstPassNanos":81906833,
             "warmupSteady":false,
             "outputStable":true,
             "warmupIterations":[
               {
-                "passes":101,
-                "nanosPerPass":1984903,
-                "allocatedBytesPerPass":786955,
+                "passes":171,
+                "nanosPerPass":2936098,
+                "allocatedBytesPerPass":780599,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  525521,
-                  834007,
-                  624210
+                  778688,
+                  1231985,
+                  924010
                 ]
               },
               {
-                "passes":175,
-                "nanosPerPass":1145210,
-                "allocatedBytesPerPass":769426,
+                "passes":326,
+                "nanosPerPass":1535082,
+                "allocatedBytesPerPass":762649,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  326300,
-                  466742,
-                  351172
+                  436877,
+                  613023,
+                  483903
                 ]
               },
               {
-                "passes":261,
-                "nanosPerPass":768124,
-                "allocatedBytesPerPass":757811,
+                "passes":392,
+                "nanosPerPass":1277438,
+                "allocatedBytesPerPass":754623,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  227104,
-                  302192,
-                  238102
+                  366604,
+                  512477,
+                  396994
                 ]
               },
               {
-                "passes":324,
-                "nanosPerPass":617825,
-                "allocatedBytesPerPass":752540,
-                "gcCount":0,
-                "gcMillis":0,
+                "passes":600,
+                "nanosPerPass":833818,
+                "allocatedBytesPerPass":749194,
+                "gcCount":1,
+                "gcMillis":1,
                 "documentNanosPerPass":[
-                  185097,
-                  234208,
-                  197813
+                  252024,
+                  318301,
+                  262557
                 ]
               }
             ],
             "iterations":[
               {
-                "passes":534,
-                "nanosPerPass":374631,
-                "allocatedBytesPerPass":748721,
-                "gcCount":1,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  116857,
-                  139219,
-                  118138
-                ]
-              },
-              {
-                "passes":600,
-                "nanosPerPass":333487,
-                "allocatedBytesPerPass":748551,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  102315,
-                  126631,
-                  104193
-                ]
-              },
-              {
-                "passes":661,
-                "nanosPerPass":302679,
-                "allocatedBytesPerPass":747417,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  91641,
-                  115520,
-                  95224
-                ]
-              },
-              {
-                "passes":693,
-                "nanosPerPass":288801,
-                "allocatedBytesPerPass":745828,
-                "gcCount":0,
-                "gcMillis":0,
-                "documentNanosPerPass":[
-                  86393,
-                  110486,
-                  91616
-                ]
-              },
-              {
-                "passes":823,
-                "nanosPerPass":243109,
-                "allocatedBytesPerPass":744707,
+                "passes":803,
+                "nanosPerPass":622703,
+                "allocatedBytesPerPass":748405,
                 "gcCount":1,
                 "gcMillis":1,
                 "documentNanosPerPass":[
-                  75962,
-                  90891,
-                  76004
+                  192806,
+                  235295,
+                  193909
                 ]
               },
               {
-                "passes":821,
-                "nanosPerPass":243804,
-                "allocatedBytesPerPass":744648,
+                "passes":965,
+                "nanosPerPass":518423,
+                "allocatedBytesPerPass":747355,
                 "gcCount":0,
                 "gcMillis":0,
                 "documentNanosPerPass":[
-                  74588,
-                  93134,
-                  75861
+                  157209,
+                  199226,
+                  161487
+                ]
+              },
+              {
+                "passes":968,
+                "nanosPerPass":516594,
+                "allocatedBytesPerPass":746894,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  155954,
+                  198753,
+                  161314
+                ]
+              },
+              {
+                "passes":1025,
+                "nanosPerPass":487925,
+                "allocatedBytesPerPass":746003,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  145822,
+                  189039,
+                  152458
+                ]
+              },
+              {
+                "passes":1123,
+                "nanosPerPass":445323,
+                "allocatedBytesPerPass":744966,
+                "gcCount":0,
+                "gcMillis":0,
+                "documentNanosPerPass":[
+                  134216,
+                  172943,
+                  137668
                 ]
               }
             ],
@@ -1896,25 +1799,38 @@
         "id":"iso",
         "displayName":"ISO skeleton"
       },
-      "measuredRounds":2,
-      "attributesVisited":true,
+      "measuredRounds":1,
       "allocationMeasured":true,
-      "totalSteps":156,
-      "totalNanos":34207,
-      "totalEvaluations":56,
+      "totalSteps":364,
+      "schematronSteps":100,
+      "totalDocumentNanos":2228500,
+      "totalNanos":675204,
+      "totalEvaluations":353,
       "expressions":[
+        {
+          "key":"schema/global-let-value#1",
+          "kind":"global-let-value",
+          "index":1,
+          "expression":"('EUR', 'USD', 'GBP')",
+          "evaluations":2,
+          "steps":0,
+          "nanos":3250,
+          "allocatedBytes":784,
+          "matchCount":0,
+          "deterministic":true
+        },
         {
           "key":"order/#1/rule-context",
           "kind":"rule-context",
           "pattern":"order",
           "rule":"#1",
-          "indexInRule":0,
+          "index":0,
           "expression":"/o:Orders",
           "evaluations":3,
           "steps":3,
-          "nanos":292,
+          "nanos":834,
           "allocatedBytes":0,
-          "trueCount":3,
+          "matchCount":3,
           "deterministic":true
         },
         {
@@ -1922,14 +1838,14 @@
           "kind":"test",
           "pattern":"order",
           "rule":"#1",
-          "indexInRule":1,
+          "index":1,
           "assertID":"ORD-01",
           "expression":"count(o:Order) > 0",
           "evaluations":3,
           "steps":3,
-          "nanos":2875,
+          "nanos":19334,
           "allocatedBytes":888,
-          "trueCount":3,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -1937,13 +1853,13 @@
           "kind":"rule-context",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":0,
+          "index":0,
           "expression":"o:Order",
           "evaluations":3,
           "steps":3,
-          "nanos":125,
+          "nanos":1207,
           "allocatedBytes":0,
-          "trueCount":3,
+          "matchCount":3,
           "deterministic":true
         },
         {
@@ -1951,29 +1867,28 @@
           "kind":"let-value",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":1,
+          "index":1,
           "expression":"sum(o:Line/o:Amount)",
           "evaluations":3,
           "steps":13,
-          "nanos":6042,
-          "allocatedBytes":4728,
-          "trueCount":0,
-          "deterministic":true,
-          "error":"FORG0001: 'abc' is not a valid xs:double"
+          "nanos":89208,
+          "allocatedBytes":6336,
+          "matchCount":0,
+          "deterministic":true
         },
         {
           "key":"order/#2/test#1",
           "kind":"test",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":1,
+          "index":1,
           "assertID":"ORD-02",
           "expression":"o:Total = $lineSum",
           "evaluations":3,
           "steps":0,
-          "nanos":1916,
-          "allocatedBytes":1024,
-          "trueCount":1,
+          "nanos":50502,
+          "allocatedBytes":4120,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -1981,14 +1896,14 @@
           "kind":"test",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":2,
+          "index":2,
           "assertID":"ORD-03",
           "expression":"o:Currency = $currencies",
-          "evaluations":3,
+          "evaluations":2,
           "steps":0,
-          "nanos":1416,
-          "allocatedBytes":1704,
-          "trueCount":1,
+          "nanos":10750,
+          "allocatedBytes":704,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -1996,13 +1911,13 @@
           "kind":"test",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":3,
+          "index":3,
           "expression":"count(o:Line) > 3",
-          "evaluations":3,
-          "steps":3,
-          "nanos":542,
-          "allocatedBytes":1120,
-          "trueCount":2,
+          "evaluations":2,
+          "steps":2,
+          "nanos":3916,
+          "allocatedBytes":648,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -2010,13 +1925,13 @@
           "kind":"rule-context",
           "pattern":"line",
           "rule":"#1",
-          "indexInRule":0,
+          "index":0,
           "expression":"o:Line",
-          "evaluations":10,
-          "steps":10,
-          "nanos":292,
+          "evaluations":6,
+          "steps":6,
+          "nanos":668,
           "allocatedBytes":0,
-          "trueCount":10,
+          "matchCount":6,
           "deterministic":true
         },
         {
@@ -2024,30 +1939,29 @@
           "kind":"test",
           "pattern":"line",
           "rule":"#1",
-          "indexInRule":1,
+          "index":1,
           "assertID":"LIN-01",
           "expression":"xs:decimal(o:Amount) > 0",
-          "evaluations":9,
-          "steps":9,
-          "nanos":2000,
-          "allocatedBytes":4248,
-          "trueCount":8,
-          "deterministic":true,
-          "error":"FORG0001: 'abc' is not a valid xs:decimal"
+          "evaluations":6,
+          "steps":6,
+          "nanos":17999,
+          "allocatedBytes":2544,
+          "matchCount":0,
+          "deterministic":true
         },
         {
           "key":"line/#1/test#2",
           "kind":"test",
           "pattern":"line",
           "rule":"#1",
-          "indexInRule":2,
+          "index":2,
           "assertID":"LIN-02",
           "expression":"not(//o:Line[o:ID = current()/o:ID][. != current()])",
-          "evaluations":10,
-          "steps":106,
-          "nanos":17834,
-          "allocatedBytes":36040,
-          "trueCount":6,
+          "evaluations":6,
+          "steps":60,
+          "nanos":142249,
+          "allocatedBytes":23840,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -2055,13 +1969,13 @@
           "kind":"rule-context",
           "pattern":"line",
           "rule":"#2",
-          "indexInRule":0,
+          "index":0,
           "expression":"o:Line[o:ID]",
           "evaluations":0,
           "steps":0,
           "nanos":0,
           "allocatedBytes":0,
-          "trueCount":0,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -2069,14 +1983,14 @@
           "kind":"test",
           "pattern":"line",
           "rule":"#2",
-          "indexInRule":1,
+          "index":1,
           "assertID":"LIN-03",
           "expression":"false()",
           "evaluations":0,
           "steps":0,
           "nanos":0,
           "allocatedBytes":0,
-          "trueCount":0,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -2084,13 +1998,13 @@
           "kind":"rule-context",
           "pattern":"#3",
           "rule":"#1",
-          "indexInRule":0,
+          "index":0,
           "expression":"o:Order/@status",
-          "evaluations":3,
-          "steps":6,
-          "nanos":416,
+          "evaluations":2,
+          "steps":4,
+          "nanos":1291,
           "allocatedBytes":0,
-          "trueCount":3,
+          "matchCount":2,
           "deterministic":true
         },
         {
@@ -2098,50 +2012,240 @@
           "kind":"test",
           "pattern":"#3",
           "rule":"#1",
-          "indexInRule":1,
+          "index":1,
           "expression":". = ('open', 'closed')",
+          "evaluations":2,
+          "steps":0,
+          "nanos":1625,
+          "allocatedBytes":48,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-match/xsl:template/@match//",
+          "kind":"pipeline-match",
+          "index":0,
+          "xsltLocation":"xsl:template/@match",
+          "expression":"/",
+          "evaluations":3,
+          "steps":3,
+          "nanos":5875,
+          "allocatedBytes":144,
+          "matchCount":3,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/$archiveDirParameter",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"$archiveDirParameter",
           "evaluations":3,
           "steps":0,
-          "nanos":457,
-          "allocatedBytes":216,
-          "trueCount":1,
+          "nanos":82168,
+          "allocatedBytes":2088,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/$archiveNameParameter",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"$archiveNameParameter",
+          "evaluations":3,
+          "steps":0,
+          "nanos":26166,
+          "allocatedBytes":1464,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/$fileNameParameter",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"$fileNameParameter",
+          "evaluations":3,
+          "steps":0,
+          "nanos":9583,
+          "allocatedBytes":1464,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/$fileDirParameter",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"$fileDirParameter",
+          "evaluations":3,
+          "steps":0,
+          "nanos":3958,
+          "allocatedBytes":1464,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/document-uri(/)",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"document-uri(/)",
+          "evaluations":7,
+          "steps":7,
+          "nanos":14750,
+          "allocatedBytes":840,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:apply-templates/@select//",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":"/",
+          "evaluations":7,
+          "steps":0,
+          "nanos":625,
+          "allocatedBytes":168,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-match/xsl:template/@match/@*|node()",
+          "kind":"pipeline-match",
+          "index":0,
+          "xsltLocation":"xsl:template/@match",
+          "expression":"@*|node()",
+          "evaluations":79,
+          "steps":154,
+          "nanos":7616,
+          "allocatedBytes":0,
+          "matchCount":79,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:apply-templates/@select/@*|*",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":"@*|*",
+          "evaluations":92,
+          "steps":0,
+          "nanos":12665,
+          "allocatedBytes":6592,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:apply-templates/@select/.",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":".",
+          "evaluations":13,
+          "steps":0,
+          "nanos":1710,
+          "allocatedBytes":792,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-match/xsl:template/@match/*",
+          "kind":"pipeline-match",
+          "index":0,
+          "xsltLocation":"xsl:template/@match",
+          "expression":"*",
+          "evaluations":22,
+          "steps":22,
+          "nanos":2417,
+          "allocatedBytes":0,
+          "matchCount":21,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:apply-templates/@select/parent::*",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":"parent::*",
+          "evaluations":15,
+          "steps":0,
+          "nanos":3210,
+          "allocatedBytes":1416,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/namespace-uri()=''",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"namespace-uri()=''",
+          "evaluations":15,
+          "steps":15,
+          "nanos":11419,
+          "allocatedBytes":2400,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/local-name()",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"local-name()",
+          "evaluations":15,
+          "steps":15,
+          "nanos":3959,
+          "allocatedBytes":960,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/namespace-uri()",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"namespace-uri()",
+          "evaluations":15,
+          "steps":15,
+          "nanos":1708,
+          "allocatedBytes":960,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:value-of/@select/1 + $preceding",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:value-of/@select",
+          "expression":"1 + $preceding",
+          "evaluations":15,
+          "steps":33,
+          "nanos":144542,
+          "allocatedBytes":7872,
+          "matchCount":0,
           "deterministic":true
         }
       ],
       "documents":[
         {
           "document":"src/test/resources/simple/orders-error.xml",
-          "nanos":10000,
-          "steps":64,
-          "firedResults":[
-            "#3/#1/#1",
-            "LIN-02",
-            "LIN-02",
-            "ORD-02",
-            "ORD-03",
-            "order/#2/#3"
-          ],
+          "nanos":581541,
+          "steps":12,
           "error":"FORG0001: 'abc' is not a valid xs:double"
         },
         {
           "document":"src/test/resources/simple/orders-invalid.xml",
-          "nanos":5001,
-          "steps":65,
-          "firedResults":[
-            "#3/#1/#1",
-            "LIN-01",
-            "LIN-02",
-            "LIN-02",
-            "ORD-02",
-            "ORD-03",
-            "order/#2/#3"
-          ]
+          "nanos":1188917,
+          "steps":261
         },
         {
           "document":"src/test/resources/simple/orders-valid.xml",
-          "nanos":3084,
-          "steps":27,
-          "firedResults":[]
+          "nanos":458042,
+          "steps":91
         }
       ]
     },
@@ -2150,25 +2254,38 @@
         "id":"schxslt2",
         "displayName":"SchXslt2"
       },
-      "measuredRounds":2,
-      "attributesVisited":true,
+      "measuredRounds":1,
       "allocationMeasured":true,
-      "totalSteps":176,
-      "totalNanos":12418,
-      "totalEvaluations":66,
+      "totalSteps":629,
+      "schematronSteps":112,
+      "totalDocumentNanos":724250,
+      "totalNanos":305061,
+      "totalEvaluations":327,
       "expressions":[
+        {
+          "key":"schema/global-let-value#1",
+          "kind":"global-let-value",
+          "index":1,
+          "expression":"('EUR', 'USD', 'GBP')",
+          "evaluations":2,
+          "steps":0,
+          "nanos":1583,
+          "allocatedBytes":688,
+          "matchCount":0,
+          "deterministic":true
+        },
         {
           "key":"order/#1/rule-context",
           "kind":"rule-context",
           "pattern":"order",
           "rule":"#1",
-          "indexInRule":0,
+          "index":0,
           "expression":"/o:Orders",
           "evaluations":3,
           "steps":3,
-          "nanos":167,
+          "nanos":416,
           "allocatedBytes":0,
-          "trueCount":3,
+          "matchCount":3,
           "deterministic":true
         },
         {
@@ -2176,14 +2293,14 @@
           "kind":"test",
           "pattern":"order",
           "rule":"#1",
-          "indexInRule":1,
+          "index":1,
           "assertID":"ORD-01",
           "expression":"count(o:Order) > 0",
           "evaluations":3,
           "steps":3,
-          "nanos":416,
-          "allocatedBytes":888,
-          "trueCount":3,
+          "nanos":1708,
+          "allocatedBytes":744,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -2191,13 +2308,13 @@
           "kind":"rule-context",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":0,
+          "index":0,
           "expression":"o:Order",
           "evaluations":3,
           "steps":3,
-          "nanos":84,
+          "nanos":417,
           "allocatedBytes":0,
-          "trueCount":3,
+          "matchCount":3,
           "deterministic":true
         },
         {
@@ -2205,29 +2322,28 @@
           "kind":"let-value",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":1,
+          "index":1,
           "expression":"sum(o:Line/o:Amount)",
           "evaluations":3,
           "steps":13,
-          "nanos":2084,
-          "allocatedBytes":4728,
-          "trueCount":0,
-          "deterministic":true,
-          "error":"FORG0001: 'abc' is not a valid xs:double"
+          "nanos":31167,
+          "allocatedBytes":7024,
+          "matchCount":0,
+          "deterministic":true
         },
         {
           "key":"order/#2/test#1",
           "kind":"test",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":1,
+          "index":1,
           "assertID":"ORD-02",
           "expression":"o:Total = $lineSum",
           "evaluations":3,
           "steps":0,
-          "nanos":375,
-          "allocatedBytes":1024,
-          "trueCount":1,
+          "nanos":21083,
+          "allocatedBytes":5496,
+          "matchCount":0,
           "deterministic":true
         },
         {
@@ -2235,249 +2351,507 @@
           "kind":"test",
           "pattern":"order",
           "rule":"#2",
-          "indexInRule":2,
+          "index":2,
           "assertID":"ORD-03",
           "expression":"o:Currency = $currencies",
+          "evaluations":2,
+          "steps":0,
+          "nanos":7542,
+          "allocatedBytes":1024,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"order/#2/test#3",
+          "kind":"test",
+          "pattern":"order",
+          "rule":"#2",
+          "index":3,
+          "expression":"count(o:Line) > 3",
+          "evaluations":2,
+          "steps":2,
+          "nanos":917,
+          "allocatedBytes":648,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"line/#1/rule-context",
+          "kind":"rule-context",
+          "pattern":"line",
+          "rule":"#1",
+          "index":0,
+          "expression":"o:Line",
+          "evaluations":6,
+          "steps":6,
+          "nanos":500,
+          "allocatedBytes":0,
+          "matchCount":6,
+          "deterministic":true
+        },
+        {
+          "key":"line/#1/test#1",
+          "kind":"test",
+          "pattern":"line",
+          "rule":"#1",
+          "index":1,
+          "assertID":"LIN-01",
+          "expression":"xs:decimal(o:Amount) > 0",
+          "evaluations":6,
+          "steps":6,
+          "nanos":7792,
+          "allocatedBytes":2544,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"line/#1/test#2",
+          "kind":"test",
+          "pattern":"line",
+          "rule":"#1",
+          "index":2,
+          "assertID":"LIN-02",
+          "expression":"not(//o:Line[o:ID = current()/o:ID][. != current()])",
+          "evaluations":6,
+          "steps":60,
+          "nanos":51042,
+          "allocatedBytes":23216,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"line/#2/rule-context",
+          "kind":"rule-context",
+          "pattern":"line",
+          "rule":"#2",
+          "index":0,
+          "expression":"o:Line[o:ID]",
+          "evaluations":6,
+          "steps":12,
+          "nanos":2292,
+          "allocatedBytes":576,
+          "matchCount":6,
+          "deterministic":true
+        },
+        {
+          "key":"line/#2/test#1",
+          "kind":"test",
+          "pattern":"line",
+          "rule":"#2",
+          "index":1,
+          "assertID":"LIN-03",
+          "expression":"false()",
+          "evaluations":0,
+          "steps":0,
+          "nanos":0,
+          "allocatedBytes":0,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"#3/#1/rule-context",
+          "kind":"rule-context",
+          "pattern":"#3",
+          "rule":"#1",
+          "index":0,
+          "expression":"o:Order/@status",
+          "evaluations":2,
+          "steps":4,
+          "nanos":542,
+          "allocatedBytes":0,
+          "matchCount":2,
+          "deterministic":true
+        },
+        {
+          "key":"#3/#1/test#1",
+          "kind":"test",
+          "pattern":"#3",
+          "rule":"#1",
+          "index":1,
+          "expression":". = ('open', 'closed')",
+          "evaluations":2,
+          "steps":0,
+          "nanos":374,
+          "allocatedBytes":48,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-match/xsl:template/@match/root()",
+          "kind":"pipeline-match",
+          "index":0,
+          "xsltLocation":"xsl:template/@match",
+          "expression":"root()",
+          "evaluations":6,
+          "steps":12,
+          "nanos":2291,
+          "allocatedBytes":3168,
+          "matchCount":6,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:apply-templates/@select/.",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":".",
           "evaluations":3,
           "steps":0,
           "nanos":500,
-          "allocatedBytes":1704,
-          "trueCount":1,
+          "allocatedBytes":216,
+          "matchCount":0,
           "deterministic":true
         },
         {
-          "key":"order/#2/test#3",
-          "kind":"test",
-          "pattern":"order",
-          "rule":"#2",
-          "indexInRule":3,
-          "expression":"count(o:Line) > 3",
+          "key":"pipeline-expression/xsl:apply-templates/@select/root()",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":"root()",
           "evaluations":3,
           "steps":3,
-          "nanos":250,
-          "allocatedBytes":1120,
-          "trueCount":2,
+          "nanos":501,
+          "allocatedBytes":120,
+          "matchCount":0,
           "deterministic":true
         },
         {
-          "key":"line/#1/rule-context",
-          "kind":"rule-context",
-          "pattern":"line",
-          "rule":"#1",
-          "indexInRule":0,
-          "expression":"o:Line",
-          "evaluations":10,
-          "steps":10,
-          "nanos":210,
-          "allocatedBytes":0,
-          "trueCount":10,
+          "key":"pipeline-match/xsl:template/@match/* | root()",
+          "kind":"pipeline-match",
+          "index":0,
+          "xsltLocation":"xsl:template/@match",
+          "expression":"* | root()",
+          "evaluations":68,
+          "steps":150,
+          "nanos":16381,
+          "allocatedBytes":20664,
+          "matchCount":30,
           "deterministic":true
         },
         {
-          "key":"line/#1/test#1",
-          "kind":"test",
-          "pattern":"line",
-          "rule":"#1",
-          "indexInRule":1,
-          "assertID":"LIN-01",
-          "expression":"xs:decimal(o:Amount) > 0",
-          "evaluations":9,
-          "steps":9,
-          "nanos":749,
-          "allocatedBytes":4248,
-          "trueCount":8,
-          "deterministic":true,
-          "error":"FORG0001: 'abc' is not a valid xs:decimal"
-        },
-        {
-          "key":"line/#1/test#2",
-          "kind":"test",
-          "pattern":"line",
-          "rule":"#1",
-          "indexInRule":2,
-          "assertID":"LIN-02",
-          "expression":"not(//o:Line[o:ID = current()/o:ID][. != current()])",
-          "evaluations":10,
-          "steps":106,
-          "nanos":7083,
-          "allocatedBytes":36040,
-          "trueCount":6,
-          "deterministic":true
-        },
-        {
-          "key":"line/#2/rule-context",
-          "kind":"rule-context",
-          "pattern":"line",
-          "rule":"#2",
-          "indexInRule":0,
-          "expression":"o:Line[o:ID]",
-          "evaluations":10,
-          "steps":20,
-          "nanos":250,
-          "allocatedBytes":960,
-          "trueCount":10,
-          "deterministic":true
-        },
-        {
-          "key":"line/#2/test#1",
-          "kind":"test",
-          "pattern":"line",
-          "rule":"#2",
-          "indexInRule":1,
-          "assertID":"LIN-03",
-          "expression":"false()",
-          "evaluations":0,
+          "key":"pipeline-expression/xsl:apply-templates/@select/@*",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":"@*",
+          "evaluations":30,
           "steps":0,
-          "nanos":0,
-          "allocatedBytes":0,
-          "trueCount":0,
+          "nanos":3378,
+          "allocatedBytes":2448,
+          "matchCount":0,
           "deterministic":true
         },
         {
-          "key":"#3/#1/rule-context",
-          "kind":"rule-context",
-          "pattern":"#3",
-          "rule":"#1",
-          "indexInRule":0,
-          "expression":"o:Order/@status",
+          "key":"pipeline-expression/xsl:apply-templates/@select/node()",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:apply-templates/@select",
+          "expression":"node()",
+          "evaluations":30,
+          "steps":0,
+          "nanos":4547,
+          "allocatedBytes":4392,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:param/@select/()",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:param/@select",
+          "expression":"()",
+          "evaluations":14,
+          "steps":0,
+          "nanos":1042,
+          "allocatedBytes":448,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/'d1n1' = $Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"'d1n1' = $Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "evaluations":6,
+          "steps":0,
+          "nanos":750,
+          "allocatedBytes":0,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:if/@test/(document-uri(.), base-uri(root()))[1]",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:if/@test",
+          "expression":"(document-uri(.), base-uri(root()))[1]",
+          "evaluations":20,
+          "steps":60,
+          "nanos":11584,
+          "allocatedBytes":5760,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:attribute/@select/(document-uri(.), base-uri(root()))[1]",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:attribute/@select",
+          "expression":"(document-uri(.), base-uri(root()))[1]",
+          "evaluations":20,
+          "steps":60,
+          "nanos":7460,
+          "allocatedBytes":5760,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:for-each/@select/.",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:for-each/@select",
+          "expression":".",
+          "evaluations":14,
+          "steps":0,
+          "nanos":751,
+          "allocatedBytes":336,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n2') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n2') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
           "evaluations":3,
+          "steps":33,
+          "nanos":24124,
+          "allocatedBytes":8376,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:with-param/@select/('d1n1', $Q{http://dmaus.name/ns/2023/schxslt}pattern)",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:with-param/@select",
+          "expression":"('d1n1', $Q{http://dmaus.name/ns/2023/schxslt}pattern)",
+          "evaluations":5,
+          "steps":0,
+          "nanos":582,
+          "allocatedBytes":280,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n3') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n3') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "evaluations":3,
+          "steps":69,
+          "nanos":25542,
+          "allocatedBytes":12432,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:sequence/@select/$failed-assert",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:sequence/@select",
+          "expression":"$failed-assert",
+          "evaluations":6,
+          "steps":36,
+          "nanos":29000,
+          "allocatedBytes":12512,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n4') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n4') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "evaluations":2,
+          "steps":8,
+          "nanos":4417,
+          "allocatedBytes":1440,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n5') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n5') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "evaluations":2,
+          "steps":8,
+          "nanos":4083,
+          "allocatedBytes":1440,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:sequence/@select/$successful-report",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:sequence/@select",
+          "expression":"$successful-report",
+          "evaluations":1,
           "steps":6,
-          "nanos":125,
-          "allocatedBytes":0,
-          "trueCount":3,
+          "nanos":3417,
+          "allocatedBytes":1864,
+          "matchCount":0,
           "deterministic":true
         },
         {
-          "key":"#3/#1/test#1",
-          "kind":"test",
-          "pattern":"#3",
-          "rule":"#1",
-          "indexInRule":1,
-          "expression":". = ('open', 'closed')",
-          "evaluations":3,
+          "key":"pipeline-expression/xsl:when/@test/'d1n10' = $Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"'d1n10' = $Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "evaluations":2,
           "steps":0,
-          "nanos":125,
-          "allocatedBytes":216,
-          "trueCount":1,
+          "nanos":250,
+          "allocatedBytes":0,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n11') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n11') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "evaluations":2,
+          "steps":22,
+          "nanos":10250,
+          "allocatedBytes":4800,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:with-param/@select/('d1n10', $Q{http://dmaus.name/ns/2023/schxslt}pattern)",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:with-param/@select",
+          "expression":"('d1n10', $Q{http://dmaus.name/ns/2023/schxslt}pattern)",
+          "evaluations":2,
+          "steps":0,
+          "nanos":208,
+          "allocatedBytes":112,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/'d1n6' = $Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"'d1n6' = $Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "evaluations":12,
+          "steps":0,
+          "nanos":1086,
+          "allocatedBytes":0,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n7') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n7') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "evaluations":6,
+          "steps":38,
+          "nanos":19000,
+          "allocatedBytes":7040,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:when/@test/Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n8') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:when/@test",
+          "expression":"Q{http://www.w3.org/2005/xpath-functions/map}get($Q{http://dmaus.name/ns/2023/schxslt}severity, 'd1n8') ge Q{http://dmaus.name/ns/2023/schxslt}numeric-severity('info')",
+          "evaluations":6,
+          "steps":12,
+          "nanos":5500,
+          "allocatedBytes":1888,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:with-param/@select/('d1n6', $Q{http://dmaus.name/ns/2023/schxslt}pattern)",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:with-param/@select",
+          "expression":"('d1n6', $Q{http://dmaus.name/ns/2023/schxslt}pattern)",
+          "evaluations":6,
+          "steps":0,
+          "nanos":792,
+          "allocatedBytes":336,
+          "matchCount":0,
+          "deterministic":true
+        },
+        {
+          "key":"pipeline-expression/xsl:with-param/@select/$Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "kind":"pipeline-expression",
+          "index":0,
+          "xsltLocation":"xsl:with-param/@select",
+          "expression":"$Q{http://dmaus.name/ns/2023/schxslt}pattern",
+          "evaluations":6,
+          "steps":0,
+          "nanos":250,
+          "allocatedBytes":0,
+          "matchCount":0,
           "deterministic":true
         }
       ],
       "documents":[
         {
           "document":"src/test/resources/simple/orders-error.xml",
-          "nanos":5203,
-          "steps":72,
-          "firedResults":[
-            "#3/#1/#1",
-            "LIN-02",
-            "LIN-02",
-            "ORD-02",
-            "ORD-03",
-            "order/#2/#3"
-          ],
+          "nanos":126958,
+          "steps":69,
           "error":"FORG0001: 'abc' is not a valid xs:double"
         },
         {
           "document":"src/test/resources/simple/orders-invalid.xml",
-          "nanos":4168,
-          "steps":73,
-          "firedResults":[
-            "#3/#1/#1",
-            "LIN-01",
-            "LIN-02",
-            "LIN-02",
-            "ORD-02",
-            "ORD-03",
-            "order/#2/#3"
-          ]
+          "nanos":370792,
+          "steps":348
         },
         {
           "document":"src/test/resources/simple/orders-valid.xml",
-          "nanos":2501,
-          "steps":31,
-          "firedResults":[]
+          "nanos":226500,
+          "steps":212
         }
       ]
     }
   ],
-  "fidelity":[
-    {
-      "style":{
-        "id":"iso",
-        "displayName":"ISO skeleton"
-      },
-      "referenceTarget":"iso:saxon",
-      "faithful":true,
-      "documents":[
-        {
-          "document":"orders-error.xml",
-          "equal":true,
-          "missingInProfile":[],
-          "extraInProfile":[],
-          "note":"The pipeline failed: net.sf.saxon.type.ValidationException: Cannot convert string \"abc\" to double"
-        },
-        {
-          "document":"orders-invalid.xml",
-          "equal":true,
-          "missingInProfile":[],
-          "extraInProfile":[]
-        },
-        {
-          "document":"orders-valid.xml",
-          "equal":true,
-          "missingInProfile":[],
-          "extraInProfile":[]
-        }
-      ]
-    },
-    {
-      "style":{
-        "id":"schxslt2",
-        "displayName":"SchXslt2"
-      },
-      "referenceTarget":"schxslt2:saxon",
-      "faithful":true,
-      "documents":[
-        {
-          "document":"orders-error.xml",
-          "equal":true,
-          "missingInProfile":[],
-          "extraInProfile":[],
-          "note":"The pipeline failed: net.sf.saxon.expr.instruct.TerminationException: Processing terminated by xsl:message at line -1 in orders.sch"
-        },
-        {
-          "document":"orders-invalid.xml",
-          "equal":true,
-          "missingInProfile":[],
-          "extraInProfile":[]
-        },
-        {
-          "document":"orders-valid.xml",
-          "equal":true,
-          "missingInProfile":[],
-          "extraInProfile":[]
-        }
-      ]
-    }
-  ],
-  "profilerLimitations":[],
   "notes":[],
   "warnings":[
     "Quick mode: fewer forks and iterations, the numbers are less reliable",
     "[iso:saxon] the warm-up did not reach a steady state in every fork; consider more warm-up iterations",
-    "[iso:saxon] the confidence interval is +/- 28.5 % of the median; the machine is noisy or more iterations are needed",
-    "[iso:saxon] the measured iterations still drift by up to 39.0 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
-    "[iso:saxon] the forks differ by 24.6 %; the result depends on the JVM run, consider more forks",
+    "[iso:saxon] the confidence interval is +/- 25.8 % of the median; the machine is noisy or more iterations are needed",
+    "[iso:saxon] the measured iterations still drift by up to 30.5 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
+    "[iso:saxon] the forks differ by 29.5 %; the result depends on the JVM run, consider more forks",
     "[iso:phoxtrot] the warm-up did not reach a steady state in every fork; consider more warm-up iterations",
-    "[iso:phoxtrot] the confidence interval is +/- 26.7 % of the median; the machine is noisy or more iterations are needed",
-    "[iso:phoxtrot] the measured iterations still drift by up to 36.3 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
-    "[iso:phoxtrot] the forks differ by 16.7 %; the result depends on the JVM run, consider more forks",
+    "[iso:phoxtrot] the confidence interval is +/- 16.8 % of the median; the machine is noisy or more iterations are needed",
+    "[iso:phoxtrot] the measured iterations still drift by up to 9.9 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
     "[schxslt2:saxon] the warm-up did not reach a steady state in every fork; consider more warm-up iterations",
-    "[schxslt2:saxon] the confidence interval is +/- 17.4 % of the median; the machine is noisy or more iterations are needed",
-    "[schxslt2:saxon] the measured iterations still drift by up to 28.8 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
-    "[schxslt2:saxon] the forks differ by 7.1 %; the result depends on the JVM run, consider more forks",
+    "[schxslt2:saxon] the confidence interval is +/- 34.5 % of the median; the machine is noisy or more iterations are needed",
+    "[schxslt2:saxon] the measured iterations still drift by up to 57.3 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
     "[schxslt2:phoxtrot] the warm-up did not reach a steady state in every fork; consider more warm-up iterations",
-    "[schxslt2:phoxtrot] the confidence interval is +/- 15.1 % of the median; the machine is noisy or more iterations are needed",
-    "[schxslt2:phoxtrot] the measured iterations still drift by up to 36.8 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed"
+    "[schxslt2:phoxtrot] the confidence interval is +/- 18.7 % of the median; the machine is noisy or more iterations are needed",
+    "[schxslt2:phoxtrot] the measured iterations still drift by up to 28.4 % (first against second half): either the JVM was not warm yet (consider more warm-up iterations) or the load of the machine changed",
+    "[profile iso] the validation of 'src/test/resources/simple/orders-error.xml' failed: FORG0001: 'abc' is not a valid xs:double",
+    "[profile schxslt2] the validation of 'src/test/resources/simple/orders-error.xml' failed: FORG0001: 'abc' is not a valid xs:double"
   ]
 }

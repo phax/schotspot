@@ -33,29 +33,23 @@ import com.helger.schematron.exchange.SchematronReadException;
 import com.helger.schematron.preprocess.SchematronPreprocessException;
 import com.helger.schotspot.CSchotspotVersion;
 import com.helger.schotspot.bench.DefaultBenchmarkHarness;
-import com.helger.schotspot.bench.ForkWorkload;
 import com.helger.schotspot.bench.IBenchmarkHarness;
 import com.helger.schotspot.bench.ProcessForkExecutor;
 import com.helger.schotspot.model.BenchmarkTarget;
 import com.helger.schotspot.model.EDispatchStyle;
-import com.helger.schotspot.model.EXsltProcessor;
 import com.helger.schotspot.profile.ExpressionProfiler;
 import com.helger.schotspot.result.CSchotspotResult;
-import com.helger.schotspot.result.analysis.FidelityChecker;
 import com.helger.schotspot.result.model.BenchmarkResult;
 import com.helger.schotspot.result.model.DocumentInfo;
-import com.helger.schotspot.result.model.FidelityResult;
 import com.helger.schotspot.result.model.HotspotRunResult;
 import com.helger.schotspot.result.model.ProfileResult;
-import com.helger.schotspot.result.model.TargetBenchmarkResult;
 import com.helger.schotspot.result.util.DigestHelper;
 import com.helger.schotspot.schematron.SchematronModel;
 
 /**
  * Runs everything for one Schematron and its documents: the end-to-end benchmark of all selected
- * targets (in forked JVMs), the per-expression profile of every selected dispatch style (in this
- * JVM, after the benchmark), and the fidelity check of each profile against a real pipeline. The
- * warnings are not part of the result; they are derived from it with
+ * targets (in forked JVMs) and the per-expression profile of every selected dispatch style (in this
+ * JVM, after the benchmark). The warnings are not part of the result; they are derived from it with
  * {@link com.helger.schotspot.result.analysis.ResultAnalyzer}.
  *
  * @author Philip Helger
@@ -82,48 +76,6 @@ public final class HotspotRunner
     ValueEnforcer.notNull (aHarness, "Harness");
 
     m_aHarness = aHarness;
-  }
-
-  /**
-   * Compare the profile with a pipeline of the same style: from the benchmark (Saxon preferred), or
-   * from a single validation with Saxon in this JVM.
-   */
-  @NonNull
-  private static FidelityResult _checkFidelity (@NonNull final EDispatchStyle eStyle,
-                                                @NonNull final ProfileResult aProfile,
-                                                @Nullable final BenchmarkResult aBenchmark,
-                                                @NonNull final File aSchematronFile,
-                                                @NonNull final List <File> aXmlFiles,
-                                                @NonNull final List <String> aDocumentNames)
-  {
-    if (aBenchmark != null)
-      for (final EXsltProcessor eProcessor : EXsltProcessor.values ())
-      {
-        // Saxon first (enum order)
-        final TargetBenchmarkResult aReference = aBenchmark.getTargetResult (new BenchmarkTarget (eStyle,
-                                                                                                  eProcessor).getID ());
-        if (aReference != null && aReference.getDocumentOutputs () != null)
-          return FidelityChecker.compare (aProfile,
-                                          aReference.target ().getID (),
-                                          aReference.getDocumentOutputs (),
-                                          aDocumentNames);
-      }
-
-    final BenchmarkTarget aTarget = new BenchmarkTarget (eStyle, EXsltProcessor.SAXON);
-    try
-    {
-      return FidelityChecker.compare (aProfile,
-                                      aTarget.getID (),
-                                      ForkWorkload.validateOnce (aSchematronFile, aXmlFiles, aTarget),
-                                      aDocumentNames);
-    }
-    catch (final RuntimeException ex)
-    {
-      return new FidelityResult (eStyle.getAsResultStyle (),
-                                 aTarget.getID (),
-                                 new CommonsArrayList <> (),
-                                 "The reference pipeline could not run: " + ex.getMessage ());
-    }
   }
 
   /**
@@ -161,7 +113,6 @@ public final class HotspotRunner
     final ICommonsList <DocumentInfo> aDocuments = new CommonsArrayList <> ();
     for (final File aFile : aXmlFiles)
       aDocuments.add (DocumentInfo.create (aFile));
-    final ICommonsList <String> aDocumentNames = aDocuments.getAllMapped (DocumentInfo::name);
     final String sSchematronSha256 = DigestHelper.getDigest (aSchematronFile);
 
     if (aListener != null)
@@ -181,29 +132,26 @@ public final class HotspotRunner
     // Only what cannot be derived from the data
     final ICommonsList <String> aNotes = new CommonsArrayList <> ();
     final ICommonsList <ProfileResult> aProfiles = new CommonsArrayList <> ();
-    final ICommonsList <FidelityResult> aFidelity = new CommonsArrayList <> ();
     if (aSettings.isProfileEnabled ())
       for (final EDispatchStyle eStyle : aSettings.getAllStyles ())
       {
         if (aListener != null)
           aListener.onPhase ("Profile of the expressions (" + eStyle.getDisplayName () + " on phoxtrot)");
+        final ExpressionProfiler aProfiler = new ExpressionProfiler (aModel,
+                                                                     eStyle,
+                                                                     aSettings.profileSettings ().isMeasureAllocation ());
         try
         {
-          final ProfileResult aProfile = new ExpressionProfiler (aModel,
-                                                                 eStyle,
-                                                                 aSettings.profileSettings ().isMeasureAllocation ())
-                                                                                                                     .profile (aXmlFiles,
-                                                                                                                               aSettings.profileSettings ()
-                                                                                                                                        .getWarmupMillis (),
-                                                                                                                               aSettings.profileSettings ()
-                                                                                                                                        .getMeasuredRounds ());
-          aProfiles.add (aProfile);
-          aFidelity.add (_checkFidelity (eStyle, aProfile, aBenchmark, aSchematronFile, aXmlFiles, aDocumentNames));
+          aProfiles.add (aProfiler.profile (aXmlFiles,
+                                            aSettings.profileSettings ().getWarmupMillis (),
+                                            aSettings.profileSettings ().getMeasuredRounds ()));
         }
         catch (final RuntimeException ex)
         {
           aNotes.add ("[profile " + eStyle.getID () + "] the profile failed: " + ex.getClass ().getName () + ": " + ex.getMessage ());
         }
+        for (final String sNote : aProfiler.getAllMappingNotes ())
+          aNotes.add ("[profile " + eStyle.getID () + "] " + sNote);
       }
 
     return new HotspotRunResult (CSchotspotResult.FORMAT_VERSION,
@@ -220,8 +168,6 @@ public final class HotspotRunner
                                  aSettings.getAsRunSettingsInfo (),
                                  aBenchmark,
                                  aProfiles,
-                                 aFidelity,
-                                 aModel.getAllProfilerLimitations (),
                                  aNotes);
   }
 }

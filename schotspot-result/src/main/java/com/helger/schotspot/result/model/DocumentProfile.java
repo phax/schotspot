@@ -20,8 +20,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.base.enforce.ValueEnforcer;
-import com.helger.collection.commons.CommonsArrayList;
-import com.helger.collection.commons.ICommonsList;
 
 /**
  * The profile of one document.
@@ -29,28 +27,18 @@ import com.helger.collection.commons.ICommonsList;
  * @param documentName
  *        The name of the document. Never <code>null</code>.
  * @param nanos
- *        The time of all evaluations on this document (without parsing), last measured round.
+ *        The time of the whole transformation of this document (without parsing, with the creation
+ *        of the SVRL), last measured round.
  * @param steps
- *        The phoxtrot steps of all evaluations on this document.
- * @param firedResults
- *        The IDs of the failed asserts and successful reports, sorted (an assert or report without
- *        ID is named <code>pattern/rule/#n</code>). For the comparison with the real pipelines.
- *        Never <code>null</code>.
+ *        The phoxtrot steps of all profiled items on this document.
  * @param errorMessage
- *        The first evaluation error on this document, or <code>null</code>. A real engine stops at
- *        such an error.
+ *        The error that ended the transformation of this document, or <code>null</code>.
  * @author Philip Helger
  */
-public record DocumentProfile (@NonNull String documentName,
-                               long nanos,
-                               long steps,
-                               @NonNull ICommonsList <String> firedResults,
-                               @Nullable String errorMessage)
+public record DocumentProfile (@NonNull String documentName, long nanos, long steps, @Nullable String errorMessage)
 {
   public DocumentProfile
   {
     ValueEnforcer.notNull (documentName, "DocumentName");
-    ValueEnforcer.notNull (firedResults, "FiredResults");
-    firedResults = new CommonsArrayList <> (firedResults);
   }
 }

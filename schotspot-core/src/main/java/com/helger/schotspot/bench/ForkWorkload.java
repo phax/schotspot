@@ -21,7 +21,6 @@ import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 import org.jspecify.annotations.NonNull;
 import org.w3c.dom.Document;
@@ -30,14 +29,10 @@ import com.helger.annotation.concurrent.Immutable;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
-import com.helger.diagnostics.error.IError;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.io.resource.IReadableResource;
 import com.helger.schematron.ISchematronResource;
-import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
-import com.helger.schematron.enginefactory.SchematronEngineFactory;
 import com.helger.schematron.enginefactory.SchematronEngineResource;
-import com.helger.schematron.enginefactory.SchematronEngineSettings;
 import com.helger.schotspot.model.BenchmarkTarget;
 import com.helger.schotspot.result.model.ForkResult;
 import com.helger.schotspot.result.model.IterationResult;
@@ -95,26 +90,6 @@ public final class ForkWorkload
       nMillis += Math.max (0, aBean.getCollectionTime ());
     }
     return new long [] { nCount, nMillis };
-  }
-
-  @NonNull
-  private static String _getErrorText (@NonNull final SchematronEngineResource aEngineRes)
-  {
-    final IError aFirst = aEngineRes.errors ().findFirst (IError::isError);
-    return aFirst != null ? aFirst.getAsString (Locale.ROOT) : "The Schematron could not be prepared";
-  }
-
-  @NonNull
-  private static SchematronEngineResource _createEngineResource (@NonNull final File aSchematronFile,
-                                                                 @NonNull final BenchmarkTarget aTarget)
-  {
-    final ISchematronXsltProcessor aProcessor = SchematronEngineFactory.getXsltProcessor (aTarget.style ().getEngine (),
-                                                                                          aTarget.processor ()
-                                                                                                 .getID ());
-    return SchematronEngineFactory.createResource (aSchematronFile,
-                                                   new SchematronEngineSettings ().setEngine (aTarget.style ()
-                                                                                                     .getEngine ())
-                                                                                  .setXsltProcessor (aProcessor));
   }
 
   /**
@@ -246,39 +221,6 @@ public final class ForkWorkload
   }
 
   /**
-   * Validate every document once in this JVM, without any measurement - the reference output for
-   * the fidelity check of the profiler when no benchmark ran.
-   *
-   * @param aSchematronFile
-   *        The Schematron. May not be <code>null</code>.
-   * @param aXmlFiles
-   *        The documents. May not be <code>null</code>.
-   * @param aTarget
-   *        The target. May not be <code>null</code>.
-   * @return The output per document. Never <code>null</code>.
-   * @throws IllegalStateException
-   *         If the Schematron cannot be prepared
-   */
-  @NonNull
-  public static ICommonsList <SvrlSummary> validateOnce (@NonNull final File aSchematronFile,
-                                                         @NonNull final List <File> aXmlFiles,
-                                                         @NonNull final BenchmarkTarget aTarget)
-  {
-    ValueEnforcer.notNull (aSchematronFile, "SchematronFile");
-    ValueEnforcer.notNull (aXmlFiles, "XmlFiles");
-    ValueEnforcer.notNull (aTarget, "Target");
-    final SchematronEngineResource aEngineRes = _createEngineResource (aSchematronFile, aTarget);
-    if (aEngineRes.hasAnyError ())
-      throw new IllegalStateException (_getErrorText (aEngineRes));
-    if (!aEngineRes.resource ().isValidSchematron ())
-      throw new IllegalStateException ("The Schematron '" + aSchematronFile + "' could not be prepared");
-    final ICommonsList <SvrlSummary> ret = new CommonsArrayList <> ();
-    for (final File aFile : aXmlFiles)
-      ret.add (_validateAndSummarise (aEngineRes.resource (), new FileSystemResource (aFile)));
-    return ret;
-  }
-
-  /**
    * Run the measurement of one fork in this JVM.
    *
    * @param aRequest
@@ -308,7 +250,7 @@ public final class ForkWorkload
     final SchematronEngineResource aEngineRes;
     try
     {
-      aEngineRes = _createEngineResource (aRequest.schematronFile (), aTarget);
+      aEngineRes = aTarget.createEngineResource (aRequest.schematronFile ());
     }
     catch (final RuntimeException ex)
     {
@@ -319,7 +261,7 @@ public final class ForkWorkload
     }
     final long nSetupNanos = System.nanoTime () - nSetupStart;
     if (aEngineRes.hasAnyError ())
-      return ForkResult.createError (aResultTarget, nForkIndex, nSetupNanos, _getErrorText (aEngineRes));
+      return ForkResult.createError (aResultTarget, nForkIndex, nSetupNanos, BenchmarkTarget.getErrorText (aEngineRes));
 
     final ISchematronResource aResource = aEngineRes.resource ();
     // A missing or unreadable Schematron is not always reported as error by the engine factory

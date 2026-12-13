@@ -22,12 +22,16 @@ import org.jspecify.annotations.Nullable;
 import com.helger.base.enforce.ValueEnforcer;
 
 /**
- * The measured cost of one expression over all documents in one measured profiling round.
+ * The measured cost of one profiled item over all documents. The costs are exclusive: the cost of
+ * the items evaluated within this one (a lazily evaluated let, a global variable read for the first
+ * time) is counted with those and not here. The cost of the stylesheet functions and templates that
+ * an item calls is counted with the item.
  *
  * @param ref
- *        The expression. Never <code>null</code>.
+ *        The item. Never <code>null</code>.
  * @param evaluations
- *        How often it was evaluated (for a rule context: how often it was tested against a node).
+ *        How often it was evaluated (for the match kinds: how often the pattern was tested against a
+ *        node).
  * @param steps
  *        The phoxtrot steps of all evaluations - the deterministic measure of the work.
  * @param nanos
@@ -35,14 +39,14 @@ import com.helger.base.enforce.ValueEnforcer;
  * @param allocatedBytes
  *        The bytes allocated by all evaluations (median over the measured rounds), or
  *        <code>-1</code> if not measured.
- * @param trueCount
- *        For rule contexts: the number of nodes the context matched. For tests: the number of
- *        evaluations that were <code>true</code>. <code>0</code> for lets.
+ * @param matchCount
+ *        For the match kinds: the number of nodes the pattern matched. <code>0</code> for all
+ *        others.
  * @param deterministic
  *        <code>true</code> if evaluations and steps were equal in all measured rounds.
  * @param errorMessage
- *        The first error if the expression could not be compiled or evaluated. <code>null</code>
- *        if there was none.
+ *        Why the item could not be measured, e.g. because it was not found in the generated XSLT.
+ *        <code>null</code> if there was no problem.
  * @author Philip Helger
  */
 public record ExpressionProfile (@NonNull ExpressionRef ref,
@@ -50,7 +54,7 @@ public record ExpressionProfile (@NonNull ExpressionRef ref,
                                  long steps,
                                  long nanos,
                                  long allocatedBytes,
-                                 long trueCount,
+                                 long matchCount,
                                  boolean deterministic,
                                  @Nullable String errorMessage)
 {

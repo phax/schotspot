@@ -24,7 +24,7 @@ import com.helger.base.enforce.ValueEnforcer;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.schotspot.result.model.BenchmarkResult;
-import com.helger.schotspot.result.model.FidelityResult;
+import com.helger.schotspot.result.model.DocumentProfile;
 import com.helger.schotspot.result.model.HotspotRunResult;
 import com.helger.schotspot.result.model.ProfileResult;
 import com.helger.schotspot.result.model.RunSettingsInfo;
@@ -35,8 +35,8 @@ import com.helger.schotspot.result.util.FormatHelper;
 /**
  * Derives the warnings of a run from its data: everything that makes the numbers less reliable
  * (settings, warm-up, noise, drift, fork spread, garbage collection, differing outputs, profiles
- * that are not deterministic or do not reproduce the pipeline results), followed by the notes of the
- * run. The thresholds can be changed; warnings are never stored as truth in a result, so a result
+ * that are not deterministic, failed or have expressions that could not be measured), followed by
+ * the notes of the run. The thresholds can be changed; warnings are never stored as truth in a result, so a result
  * can be analysed again with other thresholds.
  *
  * @author Philip Helger
@@ -177,15 +177,17 @@ public final class ResultAnalyzer
     if (aResult.benchmark () != null)
       _addBenchmarkWarnings (aResult.benchmark (), aResult.getAllDocumentNames (), ret);
     for (final ProfileResult aProfile : aResult.profiles ())
+    {
+      final String sPrefix = "[profile " + aProfile.style ().id () + "] ";
       if (!aProfile.isDeterministic ())
-        ret.add ("[profile " + aProfile.style ().id () + "] steps or evaluations differ between the measured rounds");
-    for (final FidelityResult aFidelity : aResult.fidelity ())
-      if (!aFidelity.isFaithful ())
-        ret.add ("[profile " +
-                 aFidelity.style ().id () +
-                 "] the profile does not reproduce the results of " +
-                 (aFidelity.referenceTargetID () != null ? aFidelity.referenceTargetID () : "the pipeline") +
-                 "; its cost numbers are not reliable");
+        ret.add (sPrefix + "steps or evaluations differ between the measured rounds");
+      for (final DocumentProfile aDoc : aProfile.documents ())
+        if (aDoc.errorMessage () != null)
+          ret.add (sPrefix + "the validation of '" + aDoc.documentName () + "' failed: " + aDoc.errorMessage ());
+      final int nUnmeasured = aProfile.expressions ().getCount (x -> x.errorMessage () != null);
+      if (nUnmeasured > 0)
+        ret.add (sPrefix + nUnmeasured + " Schematron expression(s) could not be measured, see the profile");
+    }
     ret.addAll (aResult.notes ());
     return ret;
   }

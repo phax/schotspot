@@ -29,7 +29,9 @@ import com.helger.io.file.SimpleFileIO;
 import com.helger.json.IJsonObject;
 import com.helger.schotspot.result.CSchotspotResult;
 import com.helger.schotspot.result.CSchotspotResultTestFiles;
+import com.helger.schotspot.result.model.EExpressionKind;
 import com.helger.schotspot.result.model.HotspotRunResult;
+import com.helger.schotspot.result.model.ProfileResult;
 import com.helger.schotspot.result.model.TargetBenchmarkResult;
 
 /**
@@ -55,7 +57,11 @@ public final class HotspotResultJsonTest
     assertNotNull (aResult.benchmark ().getTargetResult ("schxslt2:phoxtrot"));
     assertEquals (2, aResult.profiles ().size ());
     assertNotNull (aResult.getProfile ("iso"));
-    assertTrue (aResult.getFidelity ("schxslt2").isFaithful ());
+    final ProfileResult aSchXslt2 = aResult.getProfile ("schxslt2");
+    assertNotNull (aSchXslt2);
+    // Schematron expressions and parts of the generated XSLT
+    assertTrue (aSchXslt2.expressions ().containsAny (x -> x.ref ().kind () == EExpressionKind.TEST && x.evaluations () > 0));
+    assertTrue (aSchXslt2.expressions ().containsAny (x -> !x.ref ().kind ().isSchematron ()));
   }
 
   @Test
