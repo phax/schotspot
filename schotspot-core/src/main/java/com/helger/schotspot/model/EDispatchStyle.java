@@ -20,8 +20,11 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.style.ReturnsMutableCopy;
 import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
+import com.helger.collection.commons.CommonsArrayList;
+import com.helger.collection.commons.ICommonsList;
 import com.helger.schematron.ESchematronEngine;
 import com.helger.schotspot.result.model.ResultStyle;
 
@@ -37,26 +40,42 @@ public enum EDispatchStyle implements IHasID <String>
    * The ISO Schematron skeleton: every pattern traverses the document on its own; per node the first
    * matching rule of the pattern fires and the later rules of that pattern are not even matched.
    */
-  ISO ("iso", "ISO skeleton", ESchematronEngine.ISO_SCHEMATRON),
+  ISO ("iso", "ISO skeleton", ESchematronEngine.ISO_SCHEMATRON, true),
+  /**
+   * SchXslt 1 for XSLT 1.0 (query binding <code>xslt</code> or none only): like the ISO skeleton,
+   * every pattern traverses the document on its own in a mode of its own; per node the first
+   * matching rule of the pattern fires. Not measured by default.
+   */
+  SCHXSLT1_XSLT1 ("schxslt-xslt1", "SchXslt (XSLT 1)", ESchematronEngine.SCHXSLT1_XSLT1, false),
+  /**
+   * SchXslt 1 for XSLT 2.0 (query binding <code>xslt2</code> only): like SchXslt2, one traversal
+   * for all patterns; per node every rule of every pattern is matched, the first matching rule of
+   * each pattern fires and the later matching rules of the same pattern are suppressed. Not measured
+   * by default.
+   */
+  SCHXSLT1 ("schxslt", "SchXslt (XSLT 2)", ESchematronEngine.SCHXSLT1, false),
   /**
    * SchXslt 2: one traversal for all patterns (of the same <code>documents</code>); per node every
    * rule of every pattern is matched in document order, the first matching rule of each pattern
    * fires and the later matching rules of the same pattern are suppressed. Rules of a
    * <code>sch:group</code> always fire.
    */
-  SCHXSLT2 ("schxslt2", "SchXslt2", ESchematronEngine.SCHXSLT2);
+  SCHXSLT2 ("schxslt2", "SchXslt2", ESchematronEngine.SCHXSLT2, true);
 
   private final String m_sID;
   private final String m_sDisplayName;
   private final ESchematronEngine m_eEngine;
+  private final boolean m_bDefault;
 
   EDispatchStyle (@NonNull @Nonempty final String sID,
                   @NonNull @Nonempty final String sDisplayName,
-                  @NonNull final ESchematronEngine eEngine)
+                  @NonNull final ESchematronEngine eEngine,
+                  final boolean bDefault)
   {
     m_sID = sID;
     m_sDisplayName = sDisplayName;
     m_eEngine = eEngine;
+    m_bDefault = bDefault;
   }
 
   @NonNull
@@ -86,12 +105,31 @@ public enum EDispatchStyle implements IHasID <String>
   }
 
   /**
+   * @return <code>true</code> if this style is measured when no style is selected explicitly.
+   */
+  public boolean isDefault ()
+  {
+    return m_bDefault;
+  }
+
+  /**
    * @return This style as recorded in a result. Never <code>null</code>.
    */
   @NonNull
   public ResultStyle getAsResultStyle ()
   {
     return new ResultStyle (m_sID, m_sDisplayName);
+  }
+
+  /**
+   * @return The styles that are measured when no style is selected explicitly (ISO skeleton and
+   *         SchXslt2), in the order of the enum. Never <code>null</code>.
+   */
+  @NonNull
+  @ReturnsMutableCopy
+  public static ICommonsList <EDispatchStyle> getAllDefault ()
+  {
+    return new CommonsArrayList <> (values ()).getAll (EDispatchStyle::isDefault);
   }
 
   @Nullable

@@ -29,6 +29,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
+import com.helger.collection.commons.CommonsArrayList;
+import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.result.json.HotspotResultJson;
 import com.helger.schotspot.result.model.HotspotRunResult;
 
@@ -111,6 +113,17 @@ public final class SchotspotCliTest
                             aComparison.getPath ()));
     assertTrue (aComparison.isFile ());
     assertTrue (new File (aOutDir, "comparison.json").isFile ());
+  }
+
+  @Test
+  public void testStyleIDs ()
+  {
+    // Styles are given by their ID, case-insensitive
+    final CommandLine aCmd = SchotspotCli.createCommandLine ();
+    aCmd.parseArgs ("run", "--style", "schxslt-xslt1,SCHXSLT", "--style", "iso", DIR + "orders.sch", DIR);
+    final RunCommand aRun = aCmd.getSubcommands ().get ("run").getCommand ();
+    assertEquals (new CommonsArrayList <> (EDispatchStyle.SCHXSLT1_XSLT1, EDispatchStyle.SCHXSLT1, EDispatchStyle.ISO),
+                  aRun.m_aStyles);
   }
 
   @Test

@@ -50,19 +50,21 @@ import com.helger.schotspot.schematron.SchematronModel;
  * the trace calls of phoxtrot can be booked on the Schematron expressions:
  * <ul>
  * <li>A rule becomes a template rule that contains an <code>svrl:fired-rule</code>. Such a template
- * is identified at run time by its mode and priority, which both styles make unique. It is matched
+ * is identified at run time by its mode and priority, which all styles make unique. It is matched
  * to the rule of the Schematron by its <code>match</code> pattern and the <code>test</code>
  * attributes of its <code>svrl:failed-assert</code> and <code>svrl:successful-report</code>
- * elements, which both styles copy from the Schematron.</li>
+ * elements (SchXslt: of their child <code>xsl:attribute name="test"</code>), which all styles copy
+ * from the Schematron.</li>
  * <li>A rule let becomes an <code>xsl:variable</code> with the value as <code>select</code> within
  * the template.</li>
  * <li>An assert becomes <code>xsl:when test="T"</code> (ISO) respectively <code>xsl:if
- * test="not(T)"</code> (SchXslt2), a report <code>xsl:if test="T"</code> (both).</li>
+ * test="not(T)"</code> (SchXslt in both XSLT versions, SchXslt2), a report <code>xsl:if
+ * test="T"</code> (all).</li>
  * <li>A let of the schema or of a pattern becomes a global <code>xsl:param</code> or
  * <code>xsl:variable</code> of the same name.</li>
  * </ul>
  * Several equal expressions in one rule are told apart by the order of their evaluation, which is
- * the order of the Schematron in both styles. A Schematron expression that is not found gets an error
+ * the order of the Schematron in all styles. A Schematron expression that is not found gets an error
  * message instead of a cost; a rule template that matches no rule is no rule for the profiler.
  *
  * @author Philip Helger
@@ -247,6 +249,22 @@ final class XsltProfileMapping
   }
 
   /**
+   * @return The test text of an <code>svrl:failed-assert</code> or
+   *         <code>svrl:successful-report</code>: the <code>test</code> attribute (ISO, SchXslt2) or
+   *         the content of a child <code>xsl:attribute name="test"</code> (SchXslt).
+   */
+  @NonNull
+  private static String _getSvrlTest (@NonNull final Element aSvrlElement)
+  {
+    if (aSvrlElement.hasAttribute ("test"))
+      return _getAvtLiteral (_getAttr (aSvrlElement, "test"));
+    for (Node aChild = aSvrlElement.getFirstChild (); aChild != null; aChild = aChild.getNextSibling ())
+      if (_isXslt (aChild, "attribute") && "test".equals (_getAttr ((Element) aChild, "name").trim ()))
+        return aChild.getTextContent ();
+    return "";
+  }
+
+  /**
    * Resolve a lexical name of the XSLT (<code>local</code>, <code>prefix:local</code>,
    * <code>Q{uri}local</code>) to Clark notation.
    */
@@ -297,7 +315,7 @@ final class XsltProfileMapping
             ret = true;
           else
             if ("failed-assert".equals (sLocalName) || "successful-report".equals (sLocalName))
-              aTests.add (_getAvtLiteral (_getAttr (aElement, "test")));
+              aTests.add (_getSvrlTest (aElement));
         }
         else
           if (XSLT_NS.equals (sNS))
@@ -477,7 +495,12 @@ final class XsltProfileMapping
             switch (eStyle)
             {
               case ISO -> aExpected.add (new Expected ("xsl:when/@test", "", sTest, "", nIndex, aAcc));
-              case SCHXSLT2 -> aExpected.add (new Expected ("xsl:if/@test", "not(", sTest, ")", nIndex, aAcc));
+              case SCHXSLT1_XSLT1, SCHXSLT1, SCHXSLT2 -> aExpected.add (new Expected ("xsl:if/@test",
+                                                                                      "not(",
+                                                                                      sTest,
+                                                                                      ")",
+                                                                                      nIndex,
+                                                                                      aAcc));
             }
         }
         ret.add (new SchRule (sContext, aTests, aContextAcc, aAllAccs, aExpected));
@@ -554,7 +577,7 @@ final class XsltProfileMapping
     int nNext = 0;
     for (final XsltRule aXsltRule : aXsltRules)
     {
-      // Both styles keep the order of the Schematron, so the next unused rule is preferred. If no
+      // All styles keep the order of the Schematron, so the next unused rule is preferred. If no
       // rule agrees in all tests, the one that agrees in most (at least half) is taken
       final int nTests = aXsltRule.tests ().size ();
       int nFound = -1;

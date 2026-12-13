@@ -1,8 +1,8 @@
 # schotspot - notes for Claude
 
 schotspot (SCHematron + hOTSPOT) measures the execution performance of a Schematron and finds its performance hotspots:
-an end-to-end benchmark of the ISO skeleton and SchXslt2 on Saxon and phoxtrot, and a per-expression profile per
-dispatch style. It only measures and reports; it never changes a Schematron and never creates test documents. The
+an end-to-end benchmark of the ISO skeleton and SchXslt2 (on request also SchXslt 1 for XSLT 1 and XSLT 2) on Saxon
+and phoxtrot, and a per-expression profile per dispatch style. It only measures and reports; it never changes a Schematron and never creates test documents. The
 README describes the measurement protocol; keep it in line with the code.
 
 - Build: `mvn install` (JDK 21, `j21`). Parent `com.helger:parent-pom:3.2.0`; groupId `com.helger.schotspot`, modules
@@ -47,14 +47,19 @@ README describes the measurement protocol; keep it in line with the code.
   new harness must deliver the same `BenchmarkResult` (forks with iterations).
 - A fork returns its `ForkResult` in the JSON form of the result library (`HotspotResultJson.getAsJson (ForkResult)`);
   `ForkJson` only has the request.
+- Dispatch styles (`EDispatchStyle`): `iso`, `schxslt-xslt1` (SchXslt 1 XSLT 1.0, query binding `xslt` only, a mode
+  per pattern like ISO), `schxslt` (SchXslt 1 XSLT 2.0, `xslt2` only, one traversal with `next-match` like SchXslt2),
+  `schxslt2`. The default (`getAllDefault`, `isDefault`) is ISO + SchXslt2 only (user decision 2026-12-13); SchXslt 1
+  is opt-in via `--style`, which takes the style IDs (converter in `SchotspotCli`).
 - `HotspotRunner` stores no warnings, only `notes` (what cannot be derived, e.g. a profile that failed with an
   exception); warnings come from `ResultAnalyzer`.
 - Profiler (`profile`): runs the real XSLT of the style (`BenchmarkTarget (style, PHOXTROT).createEngineResource`,
   `getXSLTProvider ().getXSLTTransformer ()` = `PhoxtrotTransformer`) with phoxtrot expression tracing (S73, 0.6.1).
   `XsltProfileMapping` maps the generated XSLT DOM back to the preprocessed Schematron: rule template = template with an
-  `svrl:fired-rule`, key mode + priority (unique in both styles), matched by `match` and the `test` texts of
-  `svrl:failed-assert`/`successful-report` (an AVT: SchXslt2 doubles `{`/`}`; compare without whitespace); rule let =
-  `xsl:variable/@select`; assert = `xsl:when/@test` T (ISO) or `xsl:if/@test` `not(T)` (SchXslt2), report
+  `svrl:fired-rule`, key mode + priority (unique in all styles), matched by `match` and the `test` texts of
+  `svrl:failed-assert`/`successful-report` (an AVT: SchXslt2 doubles `{`/`}`; SchXslt 1 writes the text into a child
+  `xsl:attribute name="test"`; compare without whitespace); rule let = `xsl:variable/@select`; assert =
+  `xsl:when/@test` T (ISO) or `xsl:if/@test` `not(T)` (SchXslt 1 and 2), report
   `xsl:if/@test` T; schema/pattern let = global variable of that name. Equal expressions in a rule are told apart by
   evaluation order. If no rule agrees in all tests, the rule with the same context and test count that agrees in most
   (at least half) is taken and the tests come from the XSLT by position, with a run note for each difference (EN 16931
@@ -66,6 +71,8 @@ README describes the measurement protocol; keep it in line with the code.
   (`../schopti/schopti-testfiles/src/main/resources/external/corpus`: EN 16931 UBL/CII, Peppol BIS, XRechnung, EHF
   Order, SimplerInvoicing, Peppol T111): every Schematron expression is mapped on both styles. Factur-X runs on ISO
   only (SchXslt2 rejects the undeclared `xs`). ISO drops `sch:group` (its rules are "not in the generated XSLT").
+  Verified again 2026-12-13 for SchXslt 1 (`schxslt` on the `xslt2` sets including Factur-X, `schxslt-xslt1` on
+  SimplerInvoicing): every expression mapped, only the known `CII-SR-282` note.
 - Warm-up (verified 2026-12-11 on EN 16931 UBL, 19 documents): without a GC before every warm-up iteration the steady
   state was never reached and the measured iterations still drifted by 40 %; the JIT needs about 15-20 s on such a
   workload, hence the default of up to 20 warm-up iterations and the trend check. SchXslt2 setup in a fresh JVM takes
@@ -78,7 +85,8 @@ README describes the measurement protocol; keep it in line with the code.
 - Tests: JUnit 4. Tests run the benchmark in this JVM with tiny iterations (mechanics only); `ForkWorkloadTest`
   starts one real fork; `RunResultIntegrationTest` checks the result library on real data. The test Schematron
   `simple/orders.sch` exists in both modules (core and cli); the Docker image downloads the core copy from the release
-  tag for its AOT training run - moving or renaming it breaks the image build.
+  tag for its AOT training run - moving or renaming it breaks the image build. `simple/orders-xslt1.sch` (core only)
+  is the same in XPath 1.0 with query binding `xslt`, for `schxslt-xslt1`.
 - Docker image `phelger/schotspot` (pattern of kaltblut): `schotspot-cli/Dockerfile` (Temurin 25 JRE, working
   directory `/data`) built with `docker/build-all.sh [version]` (released versions only; the default version is a
   constant in the script - bump it on release). The Dockerfile (build argument `VERSION`, required) always downloads

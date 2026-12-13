@@ -21,16 +21,18 @@ import java.util.concurrent.Callable;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.schotspot.CSchotspotVersion;
+import com.helger.schotspot.model.EDispatchStyle;
 
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
+import picocli.CommandLine.TypeConversionException;
 
 /**
  * The command line client: measures the execution performance of a Schematron on Saxon and
- * phoxtrot with the ISO skeleton and SchXslt2, and finds its performance hotspots.
+ * phoxtrot with the ISO skeleton, SchXslt and SchXslt2, and finds its performance hotspots.
  *
  * @author Philip Helger
  */
@@ -86,6 +88,13 @@ public final class SchotspotCli implements Callable <Integer>
   {
     final CommandLine ret = new CommandLine (new SchotspotCli ());
     ret.setCaseInsensitiveEnumValuesAllowed (true);
+    // Styles by their ID (e.g. "schxslt-xslt1"), not by the name of the enum constant
+    ret.registerConverter (EDispatchStyle.class, sValue -> {
+      final EDispatchStyle eStyle = EDispatchStyle.getFromIDOrNull (sValue);
+      if (eStyle == null)
+        throw new TypeConversionException ("Unknown dispatch style '" + sValue + "'");
+      return eStyle;
+    });
     ret.setExecutionExceptionHandler ( (ex, aCmd, aParseResult) -> {
       aCmd.getErr ().println ("[error] " + ex.getClass ().getSimpleName () + ": " + ex.getMessage ());
       aCmd.getErr ().flush ();

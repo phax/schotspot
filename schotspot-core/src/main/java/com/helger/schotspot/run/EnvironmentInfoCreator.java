@@ -87,6 +87,7 @@ public final class EnvironmentInfoCreator
     aVersions.put ("phoxtrot", _getMavenVersion ("com.helger.phoxtrot", "phoxtrot-xslt"));
     // The Saxon jar contains no Maven properties
     aVersions.put ("Saxon-HE", Version.getProductVersion ());
+    aVersions.put ("SchXslt", _getMavenVersion ("name.dmaus.schxslt", "schxslt"));
     aVersions.put ("SchXslt2", _getMavenVersion ("name.dmaus.schxslt", "schxslt2"));
     aVersions.put ("ph-commons", _getMavenVersion ("com.helger.commons", "ph-base"));
     return new EnvironmentInfo (_getProperty ("java.version"),

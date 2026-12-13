@@ -1,15 +1,22 @@
 # schotspot
 
+<!-- ph-badge-start -->
+[![Sonatype Central](https://maven-badges.sml.io/sonatype-central/com.helger.schotspot/schotspot-parent-pom/badge.svg)](https://maven-badges.sml.io/sonatype-central/com.helger.schotspot/schotspot-parent-pom/)
+[![javadoc](https://javadoc.io/badge2/com.helger.schotspot/schotspot-result/javadoc.svg)](https://javadoc.io/doc/com.helger.schotspot/schotspot-result)
+
+> If this project saved you some time or made your day a little easier, a star would mean a lot — it helps others find it too.
+<!-- ph-badge-end -->
+
 **schotspot** (**SCH**ematron + h**OTSPOT**) measures the **execution performance** of a Schematron and finds its
 **performance hotspots**.
 
 Give it a Schematron and one or more XML documents. It tells you
 
 1. **how fast the validation really is** on each supported engine combination - the ISO Schematron skeleton and
-   SchXslt2, each on Saxon HE and on phoxtrot - measured with the practices of serious JVM benchmarking, so that you
-   can choose the engine for your use case, and
+   SchXslt2 (on request also SchXslt for XSLT 1 and XSLT 2), each on Saxon HE and on phoxtrot - measured with the
+   practices of serious JVM benchmarking, so that you can choose the engine for your use case, and
 2. **where the time goes inside the Schematron**: every rule context, variable and assert/report test with its
-   evaluations, deterministic work (phoxtrot steps), time and allocation, for both dispatch styles - and how much the
+   evaluations, deterministic work (phoxtrot steps), time and allocation, for each dispatch style - and how much the
    XSLT generated around them costs (document traversal, dispatch bookkeeping, SVRL output).
 
 Every run is written as a structured JSON result (the raw measurements, the derived statistics and the environment) plus
@@ -74,7 +81,7 @@ java -jar schotspot-cli-full.jar run [OPTIONS] SCHEMATRON XML...
 | `-o`, `--out DIR` | `schotspot-results` | | The output folder (created if needed). |
 | `--name NAME` | Schematron base name + `-yyyyMMdd-HHmmss` | | The base name of the output files `NAME.json` and `NAME.md`. |
 | `--quick` | | | Quick overview with the values of the column "With `--quick`". Less reliable numbers. |
-| `--style STYLE` | all | | The dispatch styles to measure: `iso`, `schxslt2`. Comma separated or repeated. |
+| `--style STYLE` | `iso`, `schxslt2` | | The dispatch styles to measure: `iso`, `schxslt-xslt1`, `schxslt`, `schxslt2` (see below). Comma separated or repeated. |
 | `--processor PROCESSOR` | all | | The XSLT processors to measure: `saxon`, `phoxtrot`. Comma separated or repeated. |
 | `--no-benchmark` | | | Skip the end-to-end benchmark (only profile). |
 | `--no-profile` | | | Skip the per-expression profile (only benchmark). |
@@ -131,7 +138,17 @@ java -jar schotspot-cli-full.jar report [OPTIONS] RESULT
 ### End-to-end benchmark
 
 The real pipelines of ph-schematron (`SchematronEngineFactory`) validate the documents. A **target** is a dispatch style
-(`iso`, `schxslt2`) on an XSLT processor (`saxon`, `phoxtrot`); `--style` and `--processor` select a subset.
+on an XSLT processor (`saxon`, `phoxtrot`); `--style` and `--processor` select a subset.
+
+| Style | Engine | Query binding | Dispatch | Measured by default |
+|---|---|---|---|---|
+| `iso` | ISO Schematron skeleton | not `xslt3` | one traversal per pattern, the first matching rule of the pattern fires | yes |
+| `schxslt-xslt1` | SchXslt 1 for XSLT 1.0 | `xslt` or none only | one traversal per pattern (a mode per pattern), the first matching rule of the pattern fires | no |
+| `schxslt` | SchXslt 1 for XSLT 2.0 | `xslt2` only | one traversal for all patterns, every matching rule is tried, later rules of a pattern are suppressed | no |
+| `schxslt2` | SchXslt2 | any (always generates XSLT 3.0) | one traversal for all patterns, every matching rule is tried, later rules of a pattern are suppressed | yes |
+
+The two SchXslt 1 styles reject a Schematron with the other query binding, so at most one of them can be measured for a
+Schematron.
 
 | Aspect | How |
 |---|---|
@@ -161,22 +178,22 @@ differing outputs. Benchmarks on a desktop machine are noisy; for decisions use 
 
 ### Hotspots (per-expression profile)
 
-The profiler runs the real pipeline of each dispatch style: the XSLT that ph-schematron generates for the ISO skeleton
-respectively SchXslt2, compiled and run by phoxtrot exactly as in the benchmark target `iso:phoxtrot` resp.
-`schxslt2:phoxtrot`, with the expression tracing of phoxtrot (0.6.1 or later). phoxtrot reports every match attempt of
+The profiler runs the real pipeline of each dispatch style: the XSLT that ph-schematron generates for the style,
+compiled and run by phoxtrot exactly as in the benchmark target `<style>:phoxtrot` (e.g. `iso:phoxtrot`), with the expression tracing of phoxtrot (0.6.1 or later). phoxtrot reports every match attempt of
 a template pattern, every evaluation of an XPath expression of the stylesheet and every evaluation of a global
 variable, with the steps counted in between. schotspot maps these calls back to the Schematron:
 
 - a rule is the template rule that contains its `svrl:fired-rule` (identified at run time by mode and priority; matched
-  to the rule by its `match` pattern and the `test` texts of its SVRL results); its match attempts are the cost of the
-  rule context,
+  to the rule by its `match` pattern and the `test` texts of its SVRL results - SchXslt writes them as
+  `xsl:attribute name="test"`); its match attempts are the cost of the rule context,
 - a rule `let` is the `xsl:variable` with the value as `select` in that template,
-- an assert is `xsl:when test="T"` (ISO) respectively `xsl:if test="not(T)"` (SchXslt2), a report `xsl:if test="T"`,
+- an assert is `xsl:when test="T"` (ISO) respectively `xsl:if test="not(T)"` (SchXslt, SchXslt2), a report
+  `xsl:if test="T"`,
 - a `let` of the schema or of a pattern is the global variable of the same name.
 
 Everything else is the work of the dispatch style itself and is reported as part of the generated XSLT: the traversal
-of the document (ISO traverses it once per pattern, SchXslt2 once), dispatch bookkeeping (SchXslt2: suppressed rules,
-severity map, document URI per fired rule) and the creation of the SVRL output (e.g. the location paths). Equal parts
+of the document (ISO and SchXslt for XSLT 1 traverse it once per pattern, SchXslt for XSLT 2 and SchXslt2 once),
+dispatch bookkeeping (SchXslt, SchXslt2: suppressed rules, document URI per fired rule; SchXslt2: severity map) and the creation of the SVRL output (e.g. the location paths). Equal parts
 are one item, the template patterns over all modes.
 
 Per item: evaluations, phoxtrot steps, time and allocated bytes, each **exclusive**: a rule `let` evaluated lazily
@@ -304,6 +321,13 @@ The harness is behind the interface `IBenchmarkHarness`: a JMH based implementat
 
 ## News and noteworthy
 
+v0.1.1 - work in progress
+* New dispatch styles `schxslt-xslt1` (SchXslt 1 for XSLT 1.0, query binding `xslt`) and `schxslt` (SchXslt 1 for XSLT
+  2.0, query binding `xslt2`) for the benchmark and the profile. They are only measured when `--style` names them
+  (`EDispatchStyle.getAllDefault ()`: ISO and SchXslt2, as before)
+* `--style` takes the style IDs (e.g. `schxslt-xslt1`), case-insensitive
+* The environment of a result records the SchXslt version
+
 v0.1.0 - 2026-12-13
 * Initial version: end-to-end benchmark of the ISO skeleton and SchXslt2 on Saxon and phoxtrot in forked JVMs with
   steady-state warm-up, per-expression profile for both dispatch styles, JSON results, Markdown reports and the
@@ -314,3 +338,8 @@ v0.1.0 - 2026-12-13
   separately
 * The result model, JSON format, statistics, warnings, comparison and Markdown reports are the module
   `schotspot-result`, without any Schematron or XSLT engine
+
+---
+
+My personal [Coding Styleguide](https://github.com/phax/meta/blob/master/CodingStyleguide.md) |
+It is appreciated if you star the GitHub project if you like it.

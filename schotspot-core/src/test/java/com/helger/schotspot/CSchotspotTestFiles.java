@@ -35,6 +35,11 @@ public final class CSchotspotTestFiles
 {
   /** A small Schematron with two patterns, rule lets, an attribute rule and asserts without ID */
   public static final File SIMPLE_SCH = new File ("src/test/resources/simple/orders.sch");
+  /**
+   * The simple Schematron in XPath 1.0 with the query binding <code>xslt</code> (for SchXslt for
+   * XSLT 1)
+   */
+  public static final File SIMPLE_XSLT1_SCH = new File ("src/test/resources/simple/orders-xslt1.sch");
   /** A document without failed asserts */
   public static final File SIMPLE_VALID = new File ("src/test/resources/simple/orders-valid.xml");
   /** A document with failed asserts */

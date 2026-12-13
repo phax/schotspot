@@ -40,7 +40,7 @@ import com.helger.schotspot.result.model.RunSettingsInfo;
 @NotThreadSafe
 public final class HotspotSettings
 {
-  private final ICommonsList <EDispatchStyle> m_aStyles = new CommonsArrayList <> (EDispatchStyle.values ());
+  private final ICommonsList <EDispatchStyle> m_aStyles = EDispatchStyle.getAllDefault ();
   private final ICommonsList <EXsltProcessor> m_aProcessors = new CommonsArrayList <> (EXsltProcessor.values ());
   private boolean m_bBenchmarkEnabled = true;
   private boolean m_bProfileEnabled = true;
@@ -52,7 +52,8 @@ public final class HotspotSettings
   {}
 
   /**
-   * @return The dispatch styles to measure. Never <code>null</code> nor empty. Default: all.
+   * @return The dispatch styles to measure. Never <code>null</code> nor empty. Default:
+   *         {@link EDispatchStyle#getAllDefault()} (ISO skeleton and SchXslt2).
    */
   @NonNull
   @ReturnsMutableCopy

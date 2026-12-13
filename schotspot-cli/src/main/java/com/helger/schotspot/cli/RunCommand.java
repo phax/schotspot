@@ -84,7 +84,7 @@ public final class RunCommand implements Callable <Integer>
   @Option (names = "--quick", description = "Quick overview: 1 fork, 2-4 warm-up and 5 measured iterations of 0.5 s, 1 s profile warm-up and 1 round. Less reliable numbers.")
   boolean m_bQuick;
 
-  @Option (names = "--style", paramLabel = "STYLE", split = ",", description = "The dispatch styles to measure: ${COMPLETION-CANDIDATES}. Default: all.")
+  @Option (names = "--style", paramLabel = "STYLE", split = ",", description = "The dispatch styles to measure: iso, schxslt-xslt1, schxslt, schxslt2. Default: iso, schxslt2.")
   List <EDispatchStyle> m_aStyles;
 
   @Option (names = "--processor", paramLabel = "PROCESSOR", split = ",", description = "The XSLT processors to measure: ${COMPLETION-CANDIDATES}. Default: all.")
