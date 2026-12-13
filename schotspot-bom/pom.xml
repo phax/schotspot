@@ -27,7 +27,7 @@
   </parent>
   <groupId>com.helger.schotspot</groupId>
   <artifactId>schotspot-bom</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>schotspot-bom</name>
   <description>Bill of Materials for all schotspot artifacts</description>
@@ -75,8 +75,4 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
-
-  <scm>
-    <tag>schotspot-parent-pom-0.1.0</tag>
-  </scm>
 </project>
