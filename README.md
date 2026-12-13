@@ -304,9 +304,7 @@ The harness is behind the interface `IBenchmarkHarness`: a JMH based implementat
 
 ## News and noteworthy
 
-v0.1.0 - work in progress
-* Requires at least ph-commons 12.9.2
-
+v0.1.0 - 2026-12-13
 * Initial version: end-to-end benchmark of the ISO skeleton and SchXslt2 on Saxon and phoxtrot in forked JVMs with
   steady-state warm-up, per-expression profile for both dispatch styles, JSON results, Markdown reports and the
   comparison of runs
@@ -316,7 +314,3 @@ v0.1.0 - work in progress
   separately
 * The result model, JSON format, statistics, warnings, comparison and Markdown reports are the module
   `schotspot-result`, without any Schematron or XSLT engine
-* Added the version constants `CSchotspotVersion.BUILD_VERSION` and `BUILD_TIMESTAMP`; `--version` prints them
-* Added the example `examples/run-peppol-example.sh` (Peppol BIS Billing 2026.11 with four example invoices)
-* Added the Docker image `phelger/schotspot` of the command line client (`schotspot-cli/Dockerfile`, built with
-  `docker/build-all.sh`)
