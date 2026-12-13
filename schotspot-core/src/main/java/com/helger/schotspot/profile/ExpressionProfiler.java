@@ -26,6 +26,7 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.dom.DOMResult;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.w3c.dom.Document;
 
 import com.helger.annotation.concurrent.NotThreadSafe;
@@ -41,6 +42,7 @@ import com.helger.schematron.ISchematronResource;
 import com.helger.schematron.api.xslt.AbstractSchematronXSLTBasedResource;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
 import com.helger.schematron.enginefactory.SchematronEngineResource;
+import com.helger.schematron.purexslt.SchematronResourcePureXslt;
 import com.helger.schotspot.model.BenchmarkTarget;
 import com.helger.schotspot.model.EDispatchStyle;
 import com.helger.schotspot.model.EXsltProcessor;
@@ -92,8 +94,10 @@ public final class ExpressionProfiler
   {
     ValueEnforcer.notNull (aModel, "Model");
     ValueEnforcer.notNull (eStyle, "Style");
+
     m_aModel = aModel;
     m_eStyle = eStyle;
+
     ThreadMXBean aBean = null;
     if (bMeasureAllocation &&
         ManagementFactory.getThreadMXBean () instanceof final ThreadMXBean aSunBean &&
@@ -104,6 +108,39 @@ public final class ExpressionProfiler
       aBean = aSunBean;
     }
     m_aThreadBean = aBean;
+  }
+
+  /**
+   * @return The provider of the generated XSLT, or <code>null</code> if the Schematron is invalid.
+   * @throws IllegalStateException
+   *         If the resource is not XSLT based or the XSLT cannot be compiled
+   */
+  @Nullable
+  private static ISchematronXSLTBasedProvider _getXsltProvider (@NonNull final ISchematronResource aResource,
+                                                                @NonNull final BenchmarkTarget aTarget)
+  {
+    if (aResource instanceof final AbstractSchematronXSLTBasedResource <?> aXsltResource)
+      return aXsltResource.getXSLTProvider ();
+
+    if (aResource instanceof final SchematronResourcePureXslt aPureXsltResource)
+      try
+      {
+        return aPureXsltResource.getOrCompileXSLTProvider ();
+      }
+      catch (final Exception ex)
+      {
+        throw new IllegalStateException ("The XSLT of " +
+                                         aTarget.getDisplayName () +
+                                         " cannot be created: " +
+                                         ex.getMessage (),
+                                         ex);
+      }
+
+    throw new IllegalStateException ("The resource of " +
+                                     aTarget.getDisplayName () +
+                                     " is not XSLT based (was " +
+                                     aResource.getClass ().getName () +
+                                     ")");
   }
 
   /**
@@ -118,16 +155,11 @@ public final class ExpressionProfiler
     final SchematronEngineResource aEngineRes = aTarget.createEngineResource (m_aModel.getSchematronFile ());
     if (aEngineRes.hasAnyError ())
       throw new IllegalStateException (BenchmarkTarget.getErrorText (aEngineRes));
-    final ISchematronResource aResource = aEngineRes.resource ();
-    if (!(aResource instanceof final AbstractSchematronXSLTBasedResource <?> aXsltResource))
-      throw new IllegalStateException ("The resource of " +
-                                       aTarget.getDisplayName () +
-                                       " is not XSLT based (was " +
-                                       aResource.getClass ().getName () +
-                                       ")");
-    final ISchematronXSLTBasedProvider aProvider = aXsltResource.getXSLTProvider ();
+
+    final ISchematronXSLTBasedProvider aProvider = _getXsltProvider (aEngineRes.resource (), aTarget);
     if (aProvider == null || !aProvider.isValidSchematron ())
       throw new IllegalStateException ("The Schematron '" + m_aModel.getSchematronFile () + "' could not be prepared");
+
     final Document aXslt = aProvider.getXSLTDocument ();
     if (aXslt == null)
       throw new IllegalStateException ("ph-schematron provides no XSLT document for " + aTarget.getDisplayName ());
@@ -248,7 +280,9 @@ public final class ExpressionProfiler
    *         If the Schematron cannot be prepared
    */
   @NonNull
-  public ProfileResult profile (@NonNull final List <File> aXmlFiles, final long nWarmupMillis, final int nMeasuredRounds)
+  public ProfileResult profile (@NonNull final List <File> aXmlFiles,
+                                final long nWarmupMillis,
+                                final int nMeasuredRounds)
   {
     ValueEnforcer.notNull (aXmlFiles, "XmlFiles");
     ValueEnforcer.isGE0 (nWarmupMillis, "WarmupMillis");
@@ -286,6 +320,10 @@ public final class ExpressionProfiler
     final ICommonsList <ExpressionProfile> aProfiles = new CommonsArrayList <> ();
     for (final ProfileAccumulator aAcc : _getAllAccs ())
       aProfiles.add (aAcc.getAsProfile (m_aThreadBean != null));
-    return new ProfileResult (m_eStyle.getAsResultStyle (), nMeasuredRounds, m_aThreadBean != null, aProfiles, aDocuments);
+    return new ProfileResult (m_eStyle.getAsResultStyle (),
+                              nMeasuredRounds,
+                              m_aThreadBean != null,
+                              aProfiles,
+                              aDocuments);
   }
 }

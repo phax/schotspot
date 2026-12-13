@@ -147,6 +147,9 @@ final class ProfileAccumulator
 
   /**
    * Add empty rounds, for an item first seen after some rounds were finished.
+   *
+   * @param nCount
+   *        round count
    */
   void addEmptyRounds (final int nCount)
   {

@@ -58,7 +58,7 @@ import com.helger.schotspot.schematron.SchematronModel;
  * <li>A rule let becomes an <code>xsl:variable</code> with the value as <code>select</code> within
  * the template.</li>
  * <li>An assert becomes <code>xsl:when test="T"</code> (ISO) respectively <code>xsl:if
- * test="not(T)"</code> (SchXslt in both XSLT versions, SchXslt2), a report <code>xsl:if
+ * test="not(T)"</code> (SchXslt in both XSLT versions, SchXslt2, pure-xslt), a report <code>xsl:if
  * test="T"</code> (all).</li>
  * <li>A let of the schema or of a pattern becomes a global <code>xsl:param</code> or
  * <code>xsl:variable</code> of the same name.</li>
@@ -495,7 +495,7 @@ final class XsltProfileMapping
             switch (eStyle)
             {
               case ISO -> aExpected.add (new Expected ("xsl:when/@test", "", sTest, "", nIndex, aAcc));
-              case SCHXSLT1_XSLT1, SCHXSLT1, SCHXSLT2 -> aExpected.add (new Expected ("xsl:if/@test",
+              case SCHXSLT1_XSLT1, SCHXSLT1, SCHXSLT2, PURE_XSLT -> aExpected.add (new Expected ("xsl:if/@test",
                                                                                       "not(",
                                                                                       sTest,
                                                                                       ")",

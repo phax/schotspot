@@ -120,9 +120,12 @@ public final class SchotspotCliTest
   {
     // Styles are given by their ID, case-insensitive
     final CommandLine aCmd = SchotspotCli.createCommandLine ();
-    aCmd.parseArgs ("run", "--style", "schxslt-xslt1,SCHXSLT", "--style", "iso", DIR + "orders.sch", DIR);
+    aCmd.parseArgs ("run", "--style", "schxslt-xslt1,SCHXSLT", "--style", "iso", "--style", "pure-xslt", DIR + "orders.sch", DIR);
     final RunCommand aRun = aCmd.getSubcommands ().get ("run").getCommand ();
-    assertEquals (new CommonsArrayList <> (EDispatchStyle.SCHXSLT1_XSLT1, EDispatchStyle.SCHXSLT1, EDispatchStyle.ISO),
+    assertEquals (new CommonsArrayList <> (EDispatchStyle.SCHXSLT1_XSLT1,
+                                           EDispatchStyle.SCHXSLT1,
+                                           EDispatchStyle.ISO,
+                                           EDispatchStyle.PURE_XSLT),
                   aRun.m_aStyles);
   }
 

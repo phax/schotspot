@@ -172,4 +172,19 @@ public final class HotspotRunnerTest
     assertTrue (aResult.notes ().toString (), aResult.notes ().isEmpty ());
     _assertProfile (EDispatchStyle.SCHXSLT1_XSLT1, aResult.getProfile (EDispatchStyle.SCHXSLT1_XSLT1.getID ()), false);
   }
+
+  @Test
+  public void testPureXslt () throws Exception
+  {
+    final HotspotSettings aSettings = CSchotspotTestFiles.createFastSettings ();
+    aSettings.setStyles (new CommonsArrayList <> (EDispatchStyle.ISO, EDispatchStyle.PURE_XSLT));
+    final HotspotRunResult aResult = new HotspotRunner ().run (CSchotspotTestFiles.SIMPLE_SCH,
+                                                               CSchotspotTestFiles.getSimpleDocuments (),
+                                                               aSettings,
+                                                               null);
+    _assertBenchmark (aResult, 4, true);
+    assertEquals (2, aResult.profiles ().size ());
+    assertTrue (aResult.notes ().toString (), aResult.notes ().isEmpty ());
+    _assertProfile (EDispatchStyle.PURE_XSLT, aResult.getProfile (EDispatchStyle.PURE_XSLT.getID ()), true);
+  }
 }

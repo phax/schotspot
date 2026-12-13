@@ -11,7 +11,7 @@ README describes the measurement protocol; keep it in line with the code.
   packages `com.helger.schotspot.*`. Licence Apache 2.0, header "Philip Helger" (`src/etc/license-template.txt`;
   `python3 src/etc/add_license_headers.py` adds it to new Java files; other files need the XML/properties comment
   header, the licence plugin checks them).
-- Dependency versions are properties in the root POM: ph-schematron 11.2.1 (a
+- Dependency versions are properties in the root POM: ph-schematron 11.2.2-SNAPSHOT (a
   sibling SNAPSHOT may be used during development, installed locally with `mvn install` in the sibling checkout;
   releases need released versions), phoxtrot 0.6.1, ph-commons as used by
   ph-schematron.
@@ -50,8 +50,11 @@ README describes the measurement protocol; keep it in line with the code.
   `ForkJson` only has the request.
 - Dispatch styles (`EDispatchStyle`): `iso`, `schxslt-xslt1` (SchXslt 1 XSLT 1.0, query binding `xslt` only, a mode
   per pattern like ISO), `schxslt` (SchXslt 1 XSLT 2.0, `xslt2` only, one traversal with `next-match` like SchXslt2),
-  `schxslt2`. The default (`getAllDefault`, `isDefault`) is ISO + SchXslt2 only (user decision 2026-12-13); SchXslt 1
-  is opt-in via `--style`, which takes the style IDs (converter in `SchotspotCli`).
+  `schxslt2`, `pure-xslt` (XSLT generated in Java by ph-schematron, a mode per pattern like ISO). The default
+  (`getAllDefault`, `isDefault`) is ISO + SchXslt2 only (user decision 2026-12-13); SchXslt 1 and pure-xslt are
+  opt-in via `--style`, which takes the style IDs (converter in `SchotspotCli`). The pure-xslt resource is no
+  `AbstractSchematronXSLTBasedResource`: the profiler takes its XSLT from
+  `SchematronResourcePureXslt.getOrCompileXSLTProvider ()` (public since ph-schematron 11.2.2).
 - `HotspotRunner` stores no warnings, only `notes` (what cannot be derived, e.g. a profile that failed with an
   exception); warnings come from `ResultAnalyzer`.
 - Profiler (`profile`): runs the real XSLT of the style (`BenchmarkTarget (style, PHOXTROT).createEngineResource`,

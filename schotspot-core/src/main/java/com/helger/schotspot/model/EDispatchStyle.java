@@ -60,7 +60,13 @@ public enum EDispatchStyle implements IHasID <String>
    * fires and the later matching rules of the same pattern are suppressed. Rules of a
    * <code>sch:group</code> always fire.
    */
-  SCHXSLT2 ("schxslt2", "SchXslt2", ESchematronEngine.SCHXSLT2, true);
+  SCHXSLT2 ("schxslt2", "SchXslt2", ESchematronEngine.SCHXSLT2, true),
+  /**
+   * pure-xslt of ph-schematron (the XSLT is generated in Java): like the ISO skeleton, every
+   * pattern traverses the document on its own in a mode of its own; per node the first matching
+   * rule of the pattern fires. Not measured by default.
+   */
+  PURE_XSLT ("pure-xslt", "pure-xslt", ESchematronEngine.PURE_XSLT, false);
 
   private final String m_sID;
   private final String m_sDisplayName;

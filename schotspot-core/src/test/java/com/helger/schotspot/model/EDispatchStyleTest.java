@@ -43,7 +43,8 @@ public final class EDispatchStyleTest
     assertNull (EDispatchStyle.getFromIDOrNull ("unknown"));
     assertSame (ESchematronEngine.SCHXSLT1, EDispatchStyle.getFromIDOrNull ("schxslt").getEngine ());
     assertSame (ESchematronEngine.SCHXSLT1_XSLT1, EDispatchStyle.getFromIDOrNull ("schxslt-xslt1").getEngine ());
-    // SchXslt is only measured when selected
+    assertSame (ESchematronEngine.PURE_XSLT, EDispatchStyle.getFromIDOrNull ("pure-xslt").getEngine ());
+    // SchXslt and pure-xslt are only measured when selected
     assertEquals (new CommonsArrayList <> (EDispatchStyle.ISO, EDispatchStyle.SCHXSLT2), EDispatchStyle.getAllDefault ());
   }
 }
