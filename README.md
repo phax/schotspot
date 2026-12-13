@@ -322,7 +322,7 @@ The harness is behind the interface `IBenchmarkHarness`: a JMH based implementat
 
 ## News and noteworthy
 
-v0.1.1 - work in progress
+v0.1.1 - 2026-12-13
 * New dispatch styles `schxslt-xslt1` (SchXslt 1 for XSLT 1.0, query binding `xslt`) and `schxslt` (SchXslt 1 for XSLT
   2.0, query binding `xslt2`) for the benchmark and the profile. They are only measured when `--style` names them
   (`EDispatchStyle.getAllDefault ()`: ISO and SchXslt2, as before)

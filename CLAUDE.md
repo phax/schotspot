@@ -11,8 +11,9 @@ README describes the measurement protocol; keep it in line with the code.
   packages `com.helger.schotspot.*`. Licence Apache 2.0, header "Philip Helger" (`src/etc/license-template.txt`;
   `python3 src/etc/add_license_headers.py` adds it to new Java files; other files need the XML/properties comment
   header, the licence plugin checks them).
-- Dependency versions are properties in the root POM: ph-schematron 11.2.1-SNAPSHOT (sibling
-  SNAPSHOT, install it locally with `mvn install` in the sibling checkout), phoxtrot 0.6.1, ph-commons as used by
+- Dependency versions are properties in the root POM: ph-schematron 11.2.1 (a
+  sibling SNAPSHOT may be used during development, installed locally with `mvn install` in the sibling checkout;
+  releases need released versions), phoxtrot 0.6.1, ph-commons as used by
   ph-schematron.
 - Module `schotspot-result` (package `com.helger.schotspot.result`, ph-commons only - never add an engine, Saxon or
   phoxtrot dependency there): the result model (`model`: `HotspotRunResult`, forks, iterations, profiles,
