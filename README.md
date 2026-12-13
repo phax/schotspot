@@ -193,8 +193,9 @@ variable, with the steps counted in between. schotspot maps these calls back to 
 
 Everything else is the work of the dispatch style itself and is reported as part of the generated XSLT: the traversal
 of the document (ISO and SchXslt for XSLT 1 traverse it once per pattern, SchXslt for XSLT 2 and SchXslt2 once),
-dispatch bookkeeping (SchXslt, SchXslt2: suppressed rules, document URI per fired rule; SchXslt2: severity map) and the creation of the SVRL output (e.g. the location paths). Equal parts
-are one item, the template patterns over all modes.
+dispatch bookkeeping (SchXslt, SchXslt2: suppressed rules, document URI per fired rule; SchXslt2: severity map) and
+the creation of the SVRL output (e.g. the location paths). Equal parts are one item, the template patterns over all
+modes.
 
 Per item: evaluations, phoxtrot steps, time and allocated bytes, each **exclusive**: a rule `let` evaluated lazily
 within a test, or a global `let` read for the first time, counts with the `let` and not with the test; functions and
@@ -215,8 +216,8 @@ and the pipelines use the other value), the run notes say so and the cost is tha
 ## Comparing runs
 
 The JSON result contains everything needed for a comparison: the Schematron and document digests, the environment
-(Java, OS, processors, fork JVM arguments, versions of ph-schematron, phoxtrot, Saxon, SchXslt2), the settings, every
-iteration of every fork, and the profiles. `compare` reports
+(Java, OS, processors, fork JVM arguments, versions of ph-schematron, phoxtrot, Saxon, SchXslt, SchXslt2), the
+settings, every iteration of every fork, and the profiles. `compare` reports
 
 - differences between the runs other than the measurements (Schematron, documents, environment, settings),
 - per target the change of the median and the verdict `faster`, `slower` or `no-significant-change`,
