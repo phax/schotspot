@@ -19,14 +19,17 @@ package com.helger.schotspot.result.markdown;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import com.helger.annotation.Nonnegative;
 import com.helger.annotation.concurrent.Immutable;
+import com.helger.cache.regex.RegExHelper;
 
 /**
- * Masking of values in the Markdown reports. Values are written on one line (white space collapsed). In table cells
- * a <code>|</code> ends the cell: in plain text it is written as <code>\|</code>, but a backslash in a code span stays
- * a backslash in CommonMark (only GitHub removes it in tables), so code with a <code>|</code> in a table cell is
- * written as an HTML <code>code</code> element instead, with the characters masked that would otherwise be Markdown
- * or HTML.
+ * Masking of values in the Markdown reports. Values are written on one line (white space
+ * collapsed). In table cells a <code>|</code> ends the cell: in plain text it is written as
+ * <code>\|</code>, but a backslash in a code span stays a backslash in CommonMark (only GitHub
+ * removes it in tables), so code with a <code>|</code> in a table cell is written as an HTML
+ * <code>code</code> element instead, with the characters masked that would otherwise be Markdown or
+ * HTML.
  *
  * @author Philip Helger
  */
@@ -39,6 +42,7 @@ public final class MarkdownHelper
   private MarkdownHelper ()
   {}
 
+  @Nonnegative
   private static int _getLongestBacktickRun (@NonNull final String s)
   {
     int nMax = 0;
@@ -62,7 +66,7 @@ public final class MarkdownHelper
   @NonNull
   public static String getText (@Nullable final String s)
   {
-    return s == null ? "" : s.replaceAll ("\\s+", " ").trim ();
+    return s == null ? "" : RegExHelper.stringReplacePattern ("\\s+", s, " ").trim ();
   }
 
   /**
@@ -87,7 +91,8 @@ public final class MarkdownHelper
   {
     final String sText = getText (s);
     final String sFence = "`".repeat (_getLongestBacktickRun (sText) + 1);
-    // A space keeps a backtick at the start or end apart from the fence (and is removed by the renderer)
+    // A space keeps a backtick at the start or end apart from the fence (and is removed by the
+    // renderer)
     final boolean bPad = sText.startsWith ("`") || sText.endsWith ("`");
     return bPad ? sFence + " " + sText + " " + sFence : sFence + sText + sFence;
   }
@@ -95,8 +100,8 @@ public final class MarkdownHelper
   /**
    * @param s
    *        The code for a table cell. May be <code>null</code>.
-   * @return A code span, or an HTML <code>code</code> element if the code contains a <code>|</code>. Never
-   *         <code>null</code>.
+   * @return A code span, or an HTML <code>code</code> element if the code contains a
+   *         <code>|</code>. Never <code>null</code>.
    */
   @NonNull
   public static String getTableCode (@Nullable final String s)
